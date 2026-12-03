@@ -1,0 +1,70 @@
+import 'package:args/args.dart';
+import 'package:args/command_runner.dart';
+import 'package:bsda_cli/presentation/commands/create_command.dart';
+import 'package:bsda_cli/presentation/commands/gen_command.dart';
+import 'package:bsda_cli/presentation/commands/gen_feature_command.dart';
+import 'package:bsda_cli/presentation/commands/gen_migration_command.dart';
+import 'package:bsda_cli/presentation/commands/gen_model_command.dart';
+import 'package:bsda_cli/presentation/commands/gen_version_command.dart';
+
+import '../../core/constants/cli_info.dart';
+import '../cli_logger.dart';
+import '../di/injection.dart';
+
+bool checkVersionFlag(ArgResults parsedArgs, CliLogger logger) {
+  if (parsedArgs.flag('version')) {
+    logger.log('${CliInfo.name} version: ${CliInfo.version}');
+    return true; // Indicates that the version has been processed
+  }
+  return false;
+}
+
+void registerCommands(CommandRunner<int> runner) {
+  runner.argParser.addFlag(
+    'version',
+    negatable: false,
+    help: 'Print the tool version.',
+  );
+
+  runner.addCommand(
+    CreateCommand(
+      logger: sl(),
+      reportService: sl(),
+      backendService: sl(),
+      directoryService: sl(),
+    ),
+  );
+  runner.addCommand(
+    GenCommand(
+      genVersionCommand: GenVersionCommand(
+        versionService: sl(),
+        configService: sl(),
+        logger: sl(),
+        reportService: sl(),
+        directoryService: sl(),
+      ),
+      genFeatureCommand: GenFeatureCommand(
+        featureService: sl(),
+        configService: sl(),
+        logger: sl(),
+        reportService: sl(),
+        directoryService: sl(),
+      ),
+      genMigrationCommand: GenMigrationCommand(
+        migrationService: sl(),
+        configService: sl(),
+        logger: sl(),
+        reportService: sl(),
+        directoryService: sl(),
+      ),
+      genModelCommand: GenModelCommand(
+        modelService: sl(),
+        fileService: sl(),
+        configService: sl(),
+        logger: sl(),
+        reportService: sl(),
+        directoryService: sl(),
+      ),
+    ),
+  );
+}
