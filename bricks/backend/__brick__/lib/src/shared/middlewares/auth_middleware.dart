@@ -10,17 +10,14 @@ Middleware authMiddleware() {
       final authHeader = request.headers['Authorization'];
 
       if (authHeader == null || !authHeader.startsWith('Bearer ')) {
-        return ResponseHelper.unauthenticated(
-          'Missing or invalid Authorization header',
-        );
+        return ResponseHelper.unauthenticated();
       }
 
       final token = authHeader.substring(7);
       final jwt = JwtService.verifyToken(token);
-      if (jwt == null || jwt.payload['type'] != 'access') {
-        return ResponseHelper.unauthenticated(
-          'Invalid or expired access token',
-        );
+
+      if (jwt == null || jwt.payload[AuthClaimsKeys.tokenType] != 'access') {
+        return ResponseHelper.unauthenticated();
       }
 
       final updatedRequest = request.change(

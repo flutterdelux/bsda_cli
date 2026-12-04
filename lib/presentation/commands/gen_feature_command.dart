@@ -1,7 +1,6 @@
-import 'package:bsda_cli/domain/params/feature_param.dart';
-import 'package:bsda_cli/presentation/commands/wrapper/feature_gate_command.dart';
-
 import '../../../infrastructure/services/feature_service.dart';
+import '../../domain/params/feature_param.dart';
+import 'wrapper/feature_gate_command.dart';
 
 class GenFeatureCommand extends FeatureGateCommand {
   final FeatureService _featureService;
@@ -25,7 +24,7 @@ class GenFeatureCommand extends FeatureGateCommand {
   bool get featureShouldExists => false;
 
   @override
-  String get invocation => 'bsda gen --version <v1> -f <feature>';
+  String get invocation => 'bsda gen --ver <v1> -f <feature>';
 
   @override
   Future<int> handleFeatureGate(FeatureParam feature) async {

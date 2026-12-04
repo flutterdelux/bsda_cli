@@ -1,15 +1,19 @@
 import 'package:args/args.dart';
 import 'package:args/command_runner.dart';
-import 'package:bsda_cli/presentation/commands/create_command.dart';
-import 'package:bsda_cli/presentation/commands/gen_command.dart';
-import 'package:bsda_cli/presentation/commands/gen_feature_command.dart';
-import 'package:bsda_cli/presentation/commands/gen_migration_command.dart';
-import 'package:bsda_cli/presentation/commands/gen_model_command.dart';
-import 'package:bsda_cli/presentation/commands/gen_version_command.dart';
 
 import '../../core/constants/cli_info.dart';
 import '../cli_logger.dart';
 import '../di/injection.dart';
+import 'create_command.dart';
+import 'gen_command.dart';
+import 'gen_crud_command.dart';
+import 'gen_feature_command.dart';
+import 'gen_migration_command.dart';
+import 'gen_model_command.dart';
+import 'gen_version_command.dart';
+import 'maintenance/drb_command.dart';
+import 'maintenance/fix_import_command.dart';
+import 'run_command.dart';
 
 bool checkVersionFlag(ArgResults parsedArgs, CliLogger logger) {
   if (parsedArgs.flag('version')) {
@@ -65,6 +69,43 @@ void registerCommands(CommandRunner<int> runner) {
         reportService: sl(),
         directoryService: sl(),
       ),
+      genCrudCommand: GenCrudCommand(
+        crudService: sl(),
+        fileService: sl(),
+        configService: sl(),
+        logger: sl(),
+        reportService: sl(),
+        directoryService: sl(),
+      ),
+    ),
+  );
+
+  runner.addCommand(
+    DrbCommand(
+      logger: sl(),
+      reportService: sl(),
+      directoryService: sl(),
+      configService: sl(),
+      buildRunnerService: sl(),
+    ),
+  );
+  runner.addCommand(
+    FixImportCommand(
+      logger: sl(),
+      reportService: sl(),
+      directoryService: sl(),
+      configService: sl(),
+      fixImportService: sl(),
+    ),
+  );
+
+  runner.addCommand(
+    RunCommand(
+      logger: sl(),
+      reportService: sl(),
+      directoryService: sl(),
+      runService: sl(),
+      configService: sl(),
     ),
   );
 }

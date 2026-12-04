@@ -1,4 +1,3 @@
-import 'package:bsda_cli/infrastructure/services/helpers/build_runner_service.dart';
 import 'package:path/path.dart' as p;
 
 import '../../core/constants/cli_info.dart';
@@ -12,6 +11,7 @@ import 'helpers/file_service.dart';
 import 'helpers/mason_generator_service.dart';
 import 'helpers/operation_report_service.dart';
 import 'helpers/process_service.dart';
+import 'maintenance/build_runner_service.dart';
 
 class BackendService {
   final ProcessService _processService;

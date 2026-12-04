@@ -40,7 +40,7 @@ class DatabaseMigrator {
     sqlFiles.sort((a, b) => p.basename(a.path).compareTo(p.basename(b.path)));
 
     // 4. Execute only unapplied migration files.
-    var appliedCount = 0;
+    int appliedCount = 0;
     for (final file in sqlFiles) {
       final filename = p.basename(file.path);
       if (appliedFiles.contains(filename)) {

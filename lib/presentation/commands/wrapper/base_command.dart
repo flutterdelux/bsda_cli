@@ -19,4 +19,6 @@ abstract class BaseCommand extends Command<int> {
       return false;
     });
   }
+
+  bool hasFlag(String name, {String? abbr}) => hasOption(name, abbr: abbr);
 }

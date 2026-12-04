@@ -24,7 +24,7 @@ abstract class WorkspaceGuardCommand extends BaseCommand {
     final backend = await configService.bsdaWorkspace;
     if (backend == null) {
       logger.error(
-        'This command must be run inside an FSDA workspace root (where ".bsda/config.yaml" is located).',
+        'This command must be run inside an BSDA workspace root (where ".bsda/config.yaml" is located).',
       );
       return errorUsage;
     }

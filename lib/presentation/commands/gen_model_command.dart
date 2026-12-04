@@ -1,12 +1,11 @@
-import 'package:bsda_cli/domain/params/feature_param.dart';
-import 'package:bsda_cli/presentation/commands/wrapper/feature_gate_command.dart';
-
 import '../../core/extensions/arg_results_x.dart';
 import '../../core/extensions/model_param_x.dart';
+import '../../domain/params/feature_param.dart';
 import '../../domain/params/model_param.dart';
 import '../../infrastructure/services/helpers/file_service.dart';
 import '../../infrastructure/services/model_service.dart';
 import '../resolvers/model_resolver.dart';
+import 'wrapper/feature_gate_command.dart';
 
 class GenModelCommand extends FeatureGateCommand {
   final ModelService _modelService;
@@ -43,7 +42,7 @@ class GenModelCommand extends FeatureGateCommand {
 
   @override
   String get invocation =>
-      'bsda gen --version <v1> -f <feature> --model <model_name> -p "<type>:<name>[:default]"';
+      'bsda gen --ver <v1> -f <feature> --model <model_name> -p "<type>:<name>[:default]"';
 
   @override
   bool get featureShouldExists => true;

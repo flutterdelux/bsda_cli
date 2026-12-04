@@ -1,9 +1,8 @@
-import 'package:bsda_cli/core/extensions/version_param_x.dart';
-import 'package:bsda_cli/domain/params/version_param.dart';
-import 'package:bsda_cli/presentation/resolvers/version_resolver.dart';
-
 import '../../../core/extensions/arg_results_x.dart';
+import '../../../core/extensions/version_param_x.dart';
 import '../../../domain/params/backend_param.dart';
+import '../../../domain/params/version_param.dart';
+import '../../resolvers/version_resolver.dart';
 import 'workspace_guard_command.dart';
 
 abstract class VersionGateCommand extends WorkspaceGuardCommand {

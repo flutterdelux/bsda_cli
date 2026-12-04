@@ -1,10 +1,9 @@
-import 'package:bsda_cli/core/extensions/feature_param_x.dart';
-import 'package:bsda_cli/domain/params/feature_param.dart';
-import 'package:bsda_cli/domain/params/version_param.dart';
-import 'package:bsda_cli/presentation/commands/wrapper/version_gate_command.dart';
-
 import '../../../core/extensions/arg_results_x.dart';
+import '../../../core/extensions/feature_param_x.dart';
+import '../../../domain/params/feature_param.dart';
+import '../../../domain/params/version_param.dart';
 import '../../resolvers/feature_resolver.dart';
+import 'version_gate_command.dart';
 
 abstract class FeatureGateCommand extends VersionGateCommand {
   FeatureGateCommand({

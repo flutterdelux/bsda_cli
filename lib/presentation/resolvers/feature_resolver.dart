@@ -1,7 +1,6 @@
-import 'package:bsda_cli/domain/params/version_param.dart';
-
 import '../../core/constants/rules.dart';
 import '../../domain/params/feature_param.dart';
+import '../../domain/params/version_param.dart';
 
 abstract final class FeatureResolverKeys {
   static const feature = 'feature';

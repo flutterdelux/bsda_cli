@@ -1,5 +1,6 @@
-import 'package:bsda_cli/domain/params/version_param.dart';
 import 'package:path/path.dart' as p;
+
+import '../../domain/params/version_param.dart';
 
 extension VersionParamX on VersionParam {
   String get versionPath => p.join(backendPath, 'lib', 'src', versionName);

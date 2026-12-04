@@ -75,7 +75,7 @@ class VersionService {
     );
 
     // 2. Inject DI registration & route mount via ServerVisitor
-    var content = await _fileService.readAsString(serverPath);
+    String content = await _fileService.readAsString(serverPath);
     final unit = parseString(content: content, throwIfDiagnostics: false).unit;
     final visitor = ServerVisitor();
     unit.accept(visitor);

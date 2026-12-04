@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:shelf/shelf.dart';
 
+import '../models/pagination_meta.dart';
 import '../models/response_body.dart';
 
 abstract final class ResponseHelper {
@@ -21,7 +22,7 @@ abstract final class ResponseHelper {
     );
   }
 
-  static Response created(String resource, Map<String, dynamic> data) {
+  static Response created({required String resource, dynamic data}) {
     return ResponseHelper.build(
       201,
       body: ResponseBody.success(
@@ -31,7 +32,7 @@ abstract final class ResponseHelper {
     );
   }
 
-  static Response updated(String resource, Map<String, dynamic> data) {
+  static Response updated({required String resource, dynamic data}) {
     return ResponseHelper.build(
       200,
       body: ResponseBody.success(
@@ -41,11 +42,11 @@ abstract final class ResponseHelper {
     );
   }
 
-  static Response deleted(String resource, String id) {
+  static Response deleted({required String resource}) {
     return Response(204);
   }
 
-  static Response found(String resource, Map<String, dynamic> data) {
+  static Response found({required String resource, dynamic data}) {
     return ResponseHelper.build(
       200,
       body: ResponseBody.success(
@@ -55,7 +56,7 @@ abstract final class ResponseHelper {
     );
   }
 
-  static Response notFound(String resource, List<String>? errors) {
+  static Response notFound({required String resource, List<String>? errors}) {
     return ResponseHelper.build(
       404,
       body: ResponseBody.error(
@@ -66,11 +67,26 @@ abstract final class ResponseHelper {
     );
   }
 
-  static Response fetched(String resource, Map<String, dynamic> data) {
+  static Response fetched({required String resource, dynamic data}) {
     return ResponseHelper.build(
       200,
       body: ResponseBody.success(
         message: '${_capitalize(resource)} fetched successfully',
+        data: data,
+      ),
+    );
+  }
+
+  static Response pagination({
+    required String resource,
+    required PaginationMeta meta,
+    dynamic data,
+  }) {
+    return ResponseHelper.build(
+      200,
+      body: ResponseBody.success(
+        message: '${_capitalize(resource)} fetched successfully',
+        meta: meta.toJson(),
         data: data,
       ),
     );
@@ -87,21 +103,30 @@ abstract final class ResponseHelper {
     );
   }
 
-  static Response unauthenticated(String message) {
+  /// Valid authentication credentials are required to access this resource.
+  static Response unauthenticated() {
     return ResponseHelper.build(
       401,
-      body: ResponseBody.error(message: message, code: 'UNAUTHENTICATED'),
+      body: const ResponseBody.error(
+        message:
+            'Valid authentication credentials are required to access this resource.',
+        code: 'UNAUTHENTICATED',
+      ),
     );
   }
 
-  static Response forbidden(String message) {
+  /// You do not have permission to access this resource.
+  static Response forbidden() {
     return ResponseHelper.build(
       403,
-      body: ResponseBody.error(message: message, code: 'FORBIDDEN'),
+      body: const ResponseBody.error(
+        message: 'You do not have permission to access this resource.',
+        code: 'FORBIDDEN',
+      ),
     );
   }
 
-  static Response malformedJson(List<String> errors) {
+  static Response malformedJson([List<String> errors = const []]) {
     return ResponseHelper.build(
       400,
       body: ResponseBody.error(
@@ -112,7 +137,7 @@ abstract final class ResponseHelper {
     );
   }
 
-  static Response badRequest(List<String> errors) {
+  static Response badRequest([List<String> errors = const []]) {
     return ResponseHelper.build(
       400,
       body: ResponseBody.error(
@@ -123,7 +148,7 @@ abstract final class ResponseHelper {
     );
   }
 
-  static Response invalidQueryParameters(List<String> errors) {
+  static Response invalidQueryParameters([List<String> errors = const []]) {
     return ResponseHelper.build(
       400,
       body: ResponseBody.error(
@@ -134,7 +159,7 @@ abstract final class ResponseHelper {
     );
   }
 
-  static Response validationError(List<String> errors) {
+  static Response validationError([List<String> errors = const []]) {
     return ResponseHelper.build(
       400,
       body: ResponseBody.error(

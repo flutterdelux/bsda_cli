@@ -1,7 +1,6 @@
-import 'package:bsda_cli/domain/params/version_param.dart';
-import 'package:bsda_cli/presentation/commands/wrapper/version_gate_command.dart';
-
 import '../../../infrastructure/services/version_service.dart';
+import '../../domain/params/version_param.dart';
+import 'wrapper/version_gate_command.dart';
 
 class GenVersionCommand extends VersionGateCommand {
   final VersionService _versionService;
@@ -15,7 +14,7 @@ class GenVersionCommand extends VersionGateCommand {
   }) : _versionService = versionService;
 
   @override
-  String get name => 'version';
+  String get name => 'ver';
 
   @override
   String get description => 'Generate a new API version structure (e.g., v1).';
@@ -24,7 +23,7 @@ class GenVersionCommand extends VersionGateCommand {
   bool get versionShouldExists => false;
 
   @override
-  String get invocation => 'bsda gen --version <v1>';
+  String get invocation => 'bsda gen --ver <v1>';
 
   @override
   Future<int> handleVersionGate(VersionParam version) async {

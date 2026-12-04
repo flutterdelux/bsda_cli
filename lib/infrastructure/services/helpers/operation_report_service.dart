@@ -71,7 +71,7 @@ class OperationReportService {
   }
 
   String _normalizePath(String path) {
-    var normalized = p.normalize(path);
+    String normalized = p.normalize(path);
 
     // Tangani detail implementasi khusus (misal .gitkeep atau ekstensi generated file)
     if (p.basename(normalized) == '.gitkeep') {

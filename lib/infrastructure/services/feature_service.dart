@@ -1,9 +1,9 @@
 import 'package:analyzer/dart/analysis/utilities.dart';
-import 'package:bsda_cli/core/constants/cli_info.dart';
 import 'package:dart_style/dart_style.dart';
 
 import 'package:path/path.dart' as p;
 
+import '../../core/constants/cli_info.dart';
 import '../../core/extensions/feature_param_x.dart';
 import '../../core/extensions/version_param_x.dart';
 import '../../domain/params/feature_param.dart';
@@ -121,7 +121,7 @@ class FeatureService {
     if (!hasRepo) {
       diBuffer.writeln('''
   sl.registerLazySingleton<$repoType>(
-    () => $repoType(db.pool),
+    () => $repoType(sl()),
     instanceName: '$vLower',
   );''');
     }

@@ -7,14 +7,50 @@ import '../text_modifiers/string_extension.dart';
 class ModelVisitor extends RecursiveAstVisitor<void> {
   final List<PropModel> props = [];
 
+  // Menyimpan pemetaan nama field dan tipe datanya dari body class
+  final Map<String, String> _fieldTypes = {};
+  bool _hasProcessedPrimaryConstructor = false;
+
+  @override
+  void visitClassDeclaration(ClassDeclaration node) {
+    // Reset state setiap kali memindai class baru
+    _fieldTypes.clear();
+    _hasProcessedPrimaryConstructor = false;
+
+    // 1. Kumpulkan semua deklarasi field di dalam class terlebih dahulu
+    for (final member in node.body.members) {
+      if (member is FieldDeclaration) {
+        final type = member.fields.type?.toSource() ?? 'dynamic';
+        for (final variable in member.fields.variables) {
+          _fieldTypes[variable.name.lexeme] = type;
+        }
+      }
+    }
+
+    // 2. Lanjutkan mengunjungi constructor di dalam class
+    super.visitClassDeclaration(node);
+  }
+
   @override
   void visitConstructorDeclaration(ConstructorDeclaration node) {
-    super.visitConstructorDeclaration(node);
-
-    // Menangkap parameter dari constructor utama/factory Freezed
-    if (node.parameters.parameters.isEmpty) {
+    // Abaikan named constructor seperti .fromJson(), .empty(), dll.
+    if (node.name != null) {
       return;
     }
+
+    // Abaikan factory constructor private milik Freezed (contoh: const factory Note._())
+    // Namun tetap proses factory utama (const factory Note({...}) = _Note)
+    if (node.factoryKeyword != null && node.redirectedConstructor == null) {
+      return;
+    }
+
+    // Cegah duplikasi jika class memiliki lebih dari satu constructor utama
+    if (_hasProcessedPrimaryConstructor || node.parameters.parameters.isEmpty) {
+      return;
+    }
+
+    _hasProcessedPrimaryConstructor = true;
+    super.visitConstructorDeclaration(node);
 
     for (final param in node.parameters.parameters) {
       FormalParameter actualParam = param;
@@ -28,25 +64,35 @@ class ModelVisitor extends RecursiveAstVisitor<void> {
         }
       }
 
+      final identifier = actualParam.name;
+      if (identifier == null) continue;
+
+      final fieldName = identifier.lexeme;
+
       if (actualParam is SimpleFormalParameter) {
+        // Umumnya untuk Freezed: required String title
         type = actualParam.type?.toSource() ?? 'dynamic';
       } else if (actualParam is FieldFormalParameter) {
-        type = actualParam.type?.toSource() ?? '';
+        // Umumnya untuk model biasa: required this.title
+        // Ambil tipe langsung jika ditulis, jika tidak ambil dari _fieldTypes
+        type =
+            actualParam.type?.toSource() ?? _fieldTypes[fieldName] ?? 'dynamic';
+      } else if (actualParam is SuperFormalParameter) {
+        // Dukungan untuk Dart 3: required super.id
+        type =
+            actualParam.type?.toSource() ?? _fieldTypes[fieldName] ?? 'dynamic';
       }
 
-      final identifier = actualParam.name;
-      if (identifier != null) {
-        final snakeCaseName = identifier.lexeme.snakeCase;
+      final snakeCaseName = fieldName.snakeCase;
 
-        props.add(
-          PropModel(
-            type: type,
-            name: snakeCaseName,
-            defaultValue: defaultValue,
-            converter: '',
-          ),
-        );
-      }
+      props.add(
+        PropModel(
+          type: type,
+          name: snakeCaseName,
+          defaultValue: defaultValue,
+          converter: '',
+        ),
+      );
     }
   }
 }

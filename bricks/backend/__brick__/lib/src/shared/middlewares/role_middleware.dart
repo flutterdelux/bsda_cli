@@ -13,13 +13,11 @@ Middleware roleMiddleware({required Set<String> allowedRoles}) {
       final role = AuthClaimsHelper.readRoleFromClaims(request);
 
       if (role == null || role.isEmpty) {
-        return ResponseHelper.unauthenticated('Invalid authentication context');
+        return ResponseHelper.unauthenticated();
       }
 
       if (!normalizedAllowedRoles.contains(role.toUpperCase())) {
-        return ResponseHelper.forbidden(
-          'You do not have permission to perform this action',
-        );
+        return ResponseHelper.forbidden();
       }
 
       return innerHandler(request);

@@ -1,55 +1,42 @@
+import '../../core/extensions/feature_param_x.dart';
 import '../../domain/params/feature_param.dart';
-import '../text_modifiers/string_extension.dart';
 
 abstract final class FeatureTemplate {
   static String buildRepository(FeatureParam feature) {
-    final repoClass = [feature.featureName, 'repository'].join('_').pascalCase;
-
     return '''
-import 'package:postgres/postgres.dart';
+import '../../../shared/utils/database_service.dart';
 
-class $repoClass {
-  final Pool _pool;
+class ${feature.repositoryClass} {
+  final DatabaseService _dbService;
 
-  const $repoClass(this._pool);
+  const ${feature.repositoryClass}(this._dbService);
 }
 ''';
   }
 
   static String buildService(FeatureParam feature) {
-    final fileName = feature.featureName;
-    final serviceClass = [fileName, 'service'].join('_').pascalCase;
-    final repoName = [fileName, 'repository'].join('_');
-    final repoClass = repoName.pascalCase;
-
     return '''
-import '../repositories/$repoName.dart';
+import '../repositories/${feature.repositoryName}.dart';
 
-class $serviceClass {
-  final $repoClass _repository;
+class ${feature.serviceClass} {
+  final ${feature.repositoryClass} _${feature.repositoryObject};
 
-  const $serviceClass(this._repository);
+  const ${feature.serviceClass}(this._${feature.repositoryObject});
 }
 ''';
   }
 
   static String buildHandler(FeatureParam feature) {
-    final fileName = feature.featureName;
-    final handlerClass = [fileName, 'handler'].join('_').pascalCase;
-    final serviceName = [fileName, 'service'].join('_');
-    final serviceClass = serviceName.pascalCase;
-    final serviceVar = serviceName.camelCase;
-
     return '''
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 
-import '../services/$serviceName.dart';
+import '../services/${feature.serviceName}.dart';
 
-class $handlerClass {
-  final $serviceClass _$serviceVar;
+class ${feature.handlerClass} {
+  final ${feature.serviceClass} _${feature.serviceObject};
 
-  const $handlerClass(this._$serviceVar);
+  const ${feature.handlerClass}(this._${feature.serviceObject});
 
   Router get router {
     final router = Router();

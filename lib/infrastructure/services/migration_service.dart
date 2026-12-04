@@ -46,7 +46,7 @@ class MigrationService {
     final dir = Directory(migrationsDir);
     if (!await dir.exists()) return 1;
 
-    var maxNum = 0;
+    int maxNum = 0;
     final prefixRegex = RegExp(r'^(\d+)_.*\.sql$');
 
     await for (final entity in dir.list()) {
