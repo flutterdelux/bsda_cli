@@ -1,0 +1,23 @@
+# Dart & Pub
+.dart_tool/
+.packages
+build/
+pubspec.lock
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Uploaded Media & Logs (keep .gitkeep)
+public/images/*
+!public/images/.gitkeep
+*.log
+
+# BSDA Local Scratch Script
+.bsda/run.sh
+
+# OS & IDE
+.DS_Store
+.idea/
+.vscode/

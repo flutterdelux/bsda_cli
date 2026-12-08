@@ -3,6 +3,7 @@ import '../../domain/params/feature_param.dart';
 import '../../domain/params/version_param.dart';
 
 abstract final class FeatureResolverKeys {
+  /// `feature`
   static const feature = 'feature';
 }
 

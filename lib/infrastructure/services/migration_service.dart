@@ -1,24 +1,33 @@
-import 'dart:io';
 import 'package:path/path.dart' as p;
 
+import '../../core/extensions/backend_param_x.dart';
 import '../../core/extensions/migration_param_x.dart';
+import '../../domain/params/backend_param.dart';
 import '../../domain/params/migration_param.dart';
+import 'env_loader_service.dart';
 import 'helpers/directory_service.dart';
 import 'helpers/file_service.dart';
 import 'helpers/operation_report_service.dart';
+import 'helpers/process_service.dart';
 
 class MigrationService {
   final DirectoryService _directoryService;
   final FileService _fileService;
   final OperationReportService _reportService;
+  final EnvLoaderService _envLoaderService;
+  final ProcessService _processService;
 
   const MigrationService({
     required DirectoryService directoryService,
     required FileService fileService,
     required OperationReportService reportService,
+    required EnvLoaderService envLoaderService,
+    required ProcessService processService,
   }) : _directoryService = directoryService,
        _fileService = fileService,
-       _reportService = reportService;
+       _reportService = reportService,
+       _envLoaderService = envLoaderService,
+       _processService = processService;
 
   Future<String> generate({
     required MigrationParam migration,
@@ -27,9 +36,8 @@ class MigrationService {
     onProgress('Checking migrations directory...');
     await _directoryService.create(migration.migrationsDir);
 
-    final nextNumber = await _resolveNextSequence(migration.migrationsDir);
-    final paddedNumber = nextNumber.toString().padLeft(3, '0');
-    final fileName = '${paddedNumber}_${migration.migrationName}.sql';
+    final timestamp = _generateTimestampPrefix();
+    final fileName = '${timestamp}_${migration.migrationName}.sql';
     final filePath = p.join(migration.migrationsDir, fileName);
 
     onProgress('Creating migration file "$fileName"...');
@@ -42,23 +50,36 @@ class MigrationService {
     return fileName;
   }
 
-  Future<int> _resolveNextSequence(String migrationsDir) async {
-    final dir = Directory(migrationsDir);
-    if (!await dir.exists()) return 1;
+  Future<void> migrate({
+    required BackendParam backend,
+    required Function(String) onProgress,
+  }) async {
+    onProgress('Loading environment...');
+    final envPath = p.join(backend.backendPath, '.env');
+    final envVars = await _envLoaderService.loadFromFile(envPath);
+    final relativeMigrateScript = p.relative(
+      backend.migratePath,
+      from: backend.backendPath,
+    );
 
-    int maxNum = 0;
-    final prefixRegex = RegExp(r'^(\d+)_.*\.sql$');
+    onProgress('Processing migrate...');
+    await _processService.runStream(
+      'dart',
+      ['run', relativeMigrateScript],
+      backend.backendPath,
+      environment: envVars,
+    );
+  }
 
-    await for (final entity in dir.list()) {
-      if (entity is! File) continue;
-      final name = p.basename(entity.path);
-      final match = prefixRegex.firstMatch(name);
-      if (match != null) {
-        final num = int.tryParse(match.group(1)!) ?? 0;
-        if (num > maxNum) maxNum = num;
-      }
-    }
+  String _generateTimestampPrefix() {
+    final now = DateTime.now().toUtc();
+    String two(int n) => n.toString().padLeft(2, '0');
 
-    return maxNum + 1;
+    return '${now.year}'
+        '${two(now.month)}'
+        '${two(now.day)}'
+        '${two(now.hour)}'
+        '${two(now.minute)}'
+        '${two(now.second)}';
   }
 }

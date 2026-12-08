@@ -22,7 +22,6 @@ class $className {
     final vUpper = version.versionName.toUpperCase();
     return '''
 import '../shared/di/injection.dart';
-import '../shared/utils/database_service.dart';
 
 void register${vUpper}Dependencies() {
 }

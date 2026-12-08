@@ -7,26 +7,37 @@ import '../../core/constants/cli_info.dart';
 import '../../core/extensions/feature_param_x.dart';
 import '../../core/extensions/version_param_x.dart';
 import '../../domain/params/feature_param.dart';
-import '../templates/feature_template.dart';
+import '../templates/handler/handler_template.dart';
+import '../templates/repository/repo_template.dart';
+import '../templates/service/service_template.dart';
 import '../text_modifiers/string_extension.dart';
+import '../visitors/feature_wiring_visitor.dart';
 import '../visitors/version_injection_visitor.dart';
 import '../visitors/version_router_visitor.dart';
+import 'helpers/directory_service.dart';
 import 'helpers/file_service.dart';
 import 'helpers/import_service.dart';
 import 'helpers/operation_report_service.dart';
+import 'maintenance/fix_import_service.dart';
 
 class FeatureService {
   final FileService _fileService;
   final ImportService _importService;
   final OperationReportService _reportService;
+  final FixImportService _fixImportService;
+  final DirectoryService _directoryService;
 
   const FeatureService({
     required FileService fileService,
     required ImportService importService,
     required OperationReportService reportService,
+    required FixImportService fixImportService,
+    required DirectoryService directoryService,
   }) : _fileService = fileService,
        _importService = importService,
-       _reportService = reportService;
+       _reportService = reportService,
+       _fixImportService = fixImportService,
+       _directoryService = directoryService;
 
   Future<void> generate({
     required FeatureParam feature,
@@ -40,6 +51,31 @@ class FeatureService {
 
     onProgress('Injecting to version router...');
     await _injectIntoVersionRouter(feature);
+
+    onProgress('Creating hurl file...');
+    await _createHurlFile(feature);
+  }
+
+  Future<void> remove({
+    required FeatureParam feature,
+    required Function(String) onProgress,
+  }) async {
+    onProgress('Unjecting feature wiring from version DI...');
+    await _unjectWiringFromVersionInjection(feature);
+
+    onProgress('Unjecting feature mount from version router...');
+    await _unjectWiringFromVersionRouter(feature);
+
+    await _fixImportService.fixImport(
+      feature.backendPath,
+      onProgress: onProgress,
+    );
+
+    onProgress('Deleting feature directory "${feature.featureName}"...');
+    await _removeFeatureDirectory(feature);
+
+    onProgress('Deleting hurl file...');
+    await _removeHurlFile(feature);
   }
 
   // ==================== Generation Helpers ====================
@@ -48,26 +84,24 @@ class FeatureService {
     final repoPath = feature.repositoryPath;
     await _fileService.writeAsString(
       path: repoPath,
-      content: FeatureTemplate.buildRepository(feature),
+      content: RepoTemplate.buildSkeleton(feature),
     );
     _reportService.addCreated(repoPath);
 
     final servicePath = feature.servicePath;
     await _fileService.writeAsString(
       path: servicePath,
-      content: FeatureTemplate.buildService(feature),
+      content: ServiceTemplate.buildSkeleton(feature),
     );
     _reportService.addCreated(servicePath);
 
     final handlerPath = feature.handlerPath;
     await _fileService.writeAsString(
       path: handlerPath,
-      content: FeatureTemplate.buildHandler(feature),
+      content: HandlerTemplate.buildSkeleton(feature),
     );
     _reportService.addCreated(handlerPath);
   }
-
-  // ==================== Auto-Wiring Helpers ====================
 
   Future<void> _injectIntoVersionInjection(FeatureParam feature) async {
     final injectionPath = feature.injectionPath;
@@ -216,5 +250,112 @@ class FeatureService {
       content: formattedContent,
     );
     _reportService.addInjected(routerPath);
+  }
+
+  Future<void> _createHurlFile(FeatureParam feature) async {
+    final path = feature.featureHurlPath;
+    if (await _fileService.exists(path)) {
+      _reportService.addSkipped(path);
+      return;
+    }
+    await _fileService.create(path);
+    _reportService.addCreated(path);
+  }
+
+  // ==================== Removal Helpers ====================
+
+  Future<void> _unjectWiringFromVersionInjection(FeatureParam feature) async {
+    final injectionPath = feature.injectionPath;
+    if (!await _fileService.exists(injectionPath)) {
+      _reportService.addSkipped(injectionPath);
+      return;
+    }
+
+    var content = await _fileService.readAsString(injectionPath);
+    final unit = parseString(content: content, throwIfDiagnostics: false).unit;
+
+    final visitor = FeatureWiringVisitor(
+      targetTypeNames: {
+        feature.repositoryClass,
+        feature.serviceClass,
+        feature.handlerClass,
+      },
+    );
+    unit.accept(visitor);
+
+    if (visitor.statementRanges.isEmpty) {
+      _reportService.addSkipped(injectionPath);
+      return;
+    }
+
+    // Hapus dari offset terbesar ke terkecil agar offset di atasnya tidak bergeser
+    final sortedRanges = [...visitor.statementRanges]
+      ..sort((a, b) => b.offset.compareTo(a.offset));
+
+    for (final range in sortedRanges) {
+      content = content.replaceRange(range.offset, range.end, '');
+    }
+
+    final formatted = DartFormatter(
+      languageVersion: CliInfo.dartVersion,
+    ).format(content);
+    await _fileService.writeAsString(path: injectionPath, content: formatted);
+    _reportService.addUnjected(injectionPath);
+  }
+
+  Future<void> _unjectWiringFromVersionRouter(FeatureParam feature) async {
+    final routerPath = feature.routerPath;
+    if (!await _fileService.exists(routerPath)) {
+      _reportService.addSkipped(routerPath);
+      return;
+    }
+
+    final namePascal = feature.featureName.pascalCase;
+    var content = await _fileService.readAsString(routerPath);
+    final unit = parseString(content: content, throwIfDiagnostics: false).unit;
+
+    final visitor = FeatureWiringVisitor(
+      targetTypeNames: {'${namePascal}Handler'},
+    );
+    unit.accept(visitor);
+
+    if (visitor.statementRanges.isEmpty) {
+      _reportService.addSkipped(routerPath);
+      return;
+    }
+
+    final sortedRanges = [...visitor.statementRanges]
+      ..sort((a, b) => b.offset.compareTo(a.offset));
+
+    for (final range in sortedRanges) {
+      content = content.replaceRange(range.offset, range.end, '');
+    }
+
+    final formatted = DartFormatter(
+      languageVersion: CliInfo.dartVersion,
+    ).format(content);
+    await _fileService.writeAsString(path: routerPath, content: formatted);
+    _reportService.addUnjected(routerPath);
+  }
+
+  Future<void> _removeFeatureDirectory(FeatureParam feature) async {
+    final featureDir = feature.featurePath;
+    if (!await _directoryService.exists(featureDir)) {
+      _reportService.addSkipped(featureDir);
+      return;
+    }
+
+    await _directoryService.delete(featureDir, recursive: true);
+    _reportService.addRemoved(featureDir);
+  }
+
+  Future<void> _removeHurlFile(FeatureParam feature) async {
+    final path = feature.featureHurlPath;
+    if (!await _fileService.exists(path)) {
+      _reportService.addSkipped(path);
+      return;
+    }
+    await _fileService.delete(path);
+    _reportService.addRemoved(path);
   }
 }

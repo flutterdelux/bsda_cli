@@ -12,6 +12,9 @@ extension BackendParamX on BackendParam {
       p.join(backendPath, CliInfo.bsdaDirName, CliInfo.runFileName);
   String get relativeRunPath => p.relative(runPath, from: backendPath);
 
+  String get migratePath => p.join(backendPath, 'bin', 'migrate.dart');
+  String get serverPath => p.join(backendPath, 'bin', 'server.dart');
+
   String get srcPath => p.join(backendPath, 'lib', 'src');
   String get sharedPath => p.join(srcPath, 'shared');
   String get sharedEnumsPath => p.join(sharedPath, 'enums');
@@ -19,14 +22,21 @@ extension BackendParamX on BackendParam {
   String get sharedModelsPath => p.join(sharedPath, 'models');
   String get sharedUtilPath => p.join(sharedPath, 'utils');
   String get sharedValidatorPath => p.join(sharedUtilPath, 'validators');
+  String get sharedErrorPath => p.join(sharedPath, 'errors');
+
+  String get dateTimeConverterPath =>
+      p.join(sharedPath, 'converters', 'date_time_converter.dart');
+  String get doubleConverterPath =>
+      p.join(sharedPath, 'converters', 'double_converter.dart');
+
+  String get databaseErrorHelperPath =>
+      p.join(sharedPath, 'databases', 'database_error_helper.dart');
+  String get databaseClientPath =>
+      p.join(sharedPath, 'databases', 'database_client.dart');
 
   String get assetHelperPath => p.join(sharedUtilPath, 'assets_helper.dart');
   String get authClaimsHelperPath =>
       p.join(sharedUtilPath, 'auth_claims_helper.dart');
-  String get dataabseErrorHelperPath =>
-      p.join(sharedUtilPath, 'database_error_helper.dart');
-  String get databaseServicePath =>
-      p.join(sharedUtilPath, 'database_service.dart');
   String get envHelperPath => p.join(sharedUtilPath, 'env_helper.dart');
   String get jwtServicePath => p.join(sharedUtilPath, 'jwt_service.dart');
   String get responseHelperPath =>
@@ -42,4 +52,8 @@ extension BackendParamX on BackendParam {
       p.join(sharedValidatorPath, 'validation_rule.dart');
   String get validatorRegexPath =>
       p.join(sharedValidatorPath, 'validator_regex.dart');
+
+  String get appExceptionPath => p.join(sharedErrorPath, 'app_exception.dart');
+
+  String get hurlPath => p.join(backendPath, 'test', 'hurl');
 }

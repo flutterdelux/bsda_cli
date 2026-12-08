@@ -1,0 +1,41 @@
+services:
+  postgres_db:
+    image: postgres:16-alpine
+    container_name: {{backend_name}}_postgres
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    ports:
+      - "${DB_PORT}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api_server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: {{backend_name}}_api
+    restart: unless-stopped
+    ports:
+      - "${PORT}:8080"
+    env_file:
+      - .env
+    environment:
+      DB_HOST: postgres_db
+    depends_on:
+      postgres_db:
+        condition: service_healthy
+    volumes:
+      - ./public/images:/app/public/images
+
+volumes:
+  pgdata:

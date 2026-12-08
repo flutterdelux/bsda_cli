@@ -38,6 +38,7 @@ class BackendService {
     'shelf_router',
     'shelf_static',
     'uuid',
+    'logging',
   ];
 
   static const _devDependencies = [
@@ -92,11 +93,13 @@ class BackendService {
     onProgress('Installing backend package dependencies...');
     await _installDependencies(backend);
 
-    onProgress('Running build_runner...');
-    await _buildRunnerService.runBuildRunner(
-      backend.backendPath,
-      onProgress: onProgress,
-    );
+    if (backend.withDrb) {
+      onProgress('Running build_runner...');
+      await _buildRunnerService.runBuildRunner(
+        backend.backendPath,
+        onProgress: onProgress,
+      );
+    }
   }
 
   // ================= Gen Backend Helper ========================
@@ -130,7 +133,9 @@ class BackendService {
 
   Future<void> _createRunFile(BackendParam backend) async {
     final path = backend.runPath;
-    final content = ConfigTemplate.buildRun(backend);
+    final content = backend.withExample
+        ? ConfigTemplate.buildRunExample(backend)
+        : ConfigTemplate.buildRun(backend);
 
     await _fileService.writeAsString(path: path, content: content);
     _reportService.addCreated(path);

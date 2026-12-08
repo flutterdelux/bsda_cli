@@ -1,6 +1,5 @@
 abstract final class Rules {
   static final _snakeCaseRegExp = RegExp(r'^[a-z]+(_[a-z0-9]+)*$');
-  static final _pascalCaseRegExp = RegExp(r'^[A-Z][a-zA-Z0-9]*$');
   static final _versionRegExp = RegExp(r'^v[1-9][0-9]*$');
 
   static final backendRegExp = _snakeCaseRegExp;
@@ -22,23 +21,11 @@ abstract final class Rules {
       'Migration name must be in strict snake_case '
       '(e.g., create_notes_table, add_is_pinned_to_notes).';
 
-  static final enumRegExp = _snakeCaseRegExp;
-  static const enumDescription =
-      'Enum name must be in strict snake_case (e.g., payment_method, role).';
-
-  static final enumValueRegExp = _snakeCaseRegExp;
-  static const enumValueDescription =
-      'Enum value must be in strict snake_case (e.g., todo, in_progress).';
-
   static final modelRegExp = _snakeCaseRegExp;
   static const modelDescription =
-      'Model name must be in strict snake_case (e.g., note, note_dto, user_response).';
+      'Model name must be in strict snake_case (e.g., note, user_response).';
 
   static final propNameRegExp = _snakeCaseRegExp;
   static const propNameDescription =
       'Property name must be in strict snake_case (e.g., name, title, created_at).';
-
-  static final propConverterRegExp = _pascalCaseRegExp;
-  static const propConverterDescription =
-      'Converter class must be in strict PascalCase (e.g., TaskStatusConverter, UtcDateTimeConverter).';
 }

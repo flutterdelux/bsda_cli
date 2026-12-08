@@ -26,6 +26,16 @@ class CreateCommand extends BaseCommand {
       BackendResolverKeys.roles,
       help: 'Roles, e.g. user, admin.',
     );
+    argParser.addFlag(
+      BackendResolverKeys.withDrb,
+      negatable: false,
+      help: 'Indicates if run build_runner after created.',
+    );
+    argParser.addFlag(
+      BackendResolverKeys.withExample,
+      negatable: false,
+      help: 'Indicates if run.sh filled with example.',
+    );
   }
 
   @override
@@ -37,7 +47,7 @@ class CreateCommand extends BaseCommand {
 
   @override
   String get invocation =>
-      'bsda $name <backend_name> [--roles "<role_1>,<role_2>"]';
+      'bsda $name <backend_name> [--roles "<role_1>,<role_2>"] [--drb] [--example]';
 
   @override
   Future<int> run() async {

@@ -23,12 +23,14 @@ class ProcessService {
   Future<void> runStream(
     String executable,
     List<String> arguments,
-    String workingDirPath,
-  ) async {
+    String workingDirPath, {
+    Map<String, String>? environment,
+  }) async {
     final process = await Process.start(
       executable,
       arguments,
       workingDirectory: workingDirPath,
+      environment: environment,
       mode: ProcessStartMode.inheritStdio,
     );
 

@@ -6,6 +6,7 @@ import 'version_param_x.dart';
 
 extension FeatureParamX on FeatureParam {
   String get featurePath => p.join(versionPath, featureName);
+  String get featurePascal => featureName.pascalCase;
 
   String get repositoryName => '${featureName}_repository';
   String get serviceName => '${featureName}_service';
@@ -27,4 +28,6 @@ extension FeatureParamX on FeatureParam {
       p.join(featurePath, 'handlers', '$handlerName.dart');
 
   String get modelsPath => p.join(featurePath, 'models');
+
+  String get featureHurlPath => p.join(versionHurlPath, '$featureName.hurl');
 }

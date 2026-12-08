@@ -11,15 +11,24 @@ class ModelVisitor extends RecursiveAstVisitor<void> {
   final Map<String, String> _fieldTypes = {};
   bool _hasProcessedPrimaryConstructor = false;
 
+  bool hasTableName = false;
+
   @override
   void visitClassDeclaration(ClassDeclaration node) {
-    // Reset state setiap kali memindai class baru
     _fieldTypes.clear();
     _hasProcessedPrimaryConstructor = false;
+    hasTableName = false;
 
-    // 1. Kumpulkan semua deklarasi field di dalam class terlebih dahulu
     for (final member in node.body.members) {
       if (member is FieldDeclaration) {
+        if (member.isStatic) {
+          if (member.fields.variables.any(
+            (v) => v.name.lexeme == 'tableName',
+          )) {
+            hasTableName = true;
+          }
+          continue;
+        }
         final type = member.fields.type?.toSource() ?? 'dynamic';
         for (final variable in member.fields.variables) {
           _fieldTypes[variable.name.lexeme] = type;
@@ -27,7 +36,6 @@ class ModelVisitor extends RecursiveAstVisitor<void> {
       }
     }
 
-    // 2. Lanjutkan mengunjungi constructor di dalam class
     super.visitClassDeclaration(node);
   }
 
@@ -86,12 +94,7 @@ class ModelVisitor extends RecursiveAstVisitor<void> {
       final snakeCaseName = fieldName.snakeCase;
 
       props.add(
-        PropModel(
-          type: type,
-          name: snakeCaseName,
-          defaultValue: defaultValue,
-          converter: '',
-        ),
+        PropModel(type: type, name: snakeCaseName, defaultValue: defaultValue),
       );
     }
   }

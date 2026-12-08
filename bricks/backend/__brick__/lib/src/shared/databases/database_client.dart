@@ -1,8 +1,8 @@
 import 'package:postgres/postgres.dart';
 
-import 'env_helper.dart';
+import '../utils/env_helper.dart';
 
-class DatabaseService {
+class DatabaseClient {
   late Pool _pool;
   late Endpoint _endpoint;
 

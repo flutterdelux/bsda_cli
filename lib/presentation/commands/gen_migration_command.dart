@@ -1,4 +1,5 @@
 import '../../../domain/params/backend_param.dart';
+import '../../../domain/params/migration_param.dart';
 import '../../../infrastructure/services/migration_service.dart';
 import '../../core/extensions/arg_results_x.dart';
 import '../resolvers/migration_resolver.dart';
@@ -17,7 +18,6 @@ class GenMigrationCommand extends WorkspaceGuardCommand {
     argParser.addOption(
       MigrationResolverKeys.migration,
       abbr: 'm',
-      mandatory: true,
       help: 'Migration name in snake_case (e.g., create_notes_table).',
     );
   }
@@ -26,17 +26,24 @@ class GenMigrationCommand extends WorkspaceGuardCommand {
   String get name => 'migration';
 
   @override
-  String get description => 'Generate a new numbered SQL migration file.';
+  String get description => 'Generate a new timestamped SQL migration file.';
 
   @override
   String get invocation => 'bsda gen -m <migration_name>';
 
   @override
   Future<int> handle(BackendParam backend) async {
-    final param = MigrationResolver.resolve(argResults?.toMap() ?? {}, backend);
+    final MigrationParam param;
+    try {
+      param = MigrationResolver.resolve(argResults?.toMap() ?? {}, backend);
+    } catch (e) {
+      logger.error(e is FormatException ? e.message : e.toString());
+      logger.log('Usage: $invocation');
+      return errorUsage;
+    }
 
     final progress = logger.progress(
-      'Generating migration "${param.migrationName}"',
+      'Generating migration "${param.migrationName}"...',
     );
     try {
       final fileName = await _migrationService.generate(

@@ -23,6 +23,10 @@ class FileService {
     return await File(path).readAsString();
   }
 
+  Future<List<String>> readAsLines(String path) async {
+    return await File(path).readAsLines();
+  }
+
   Future<void> writeAsString({
     required String path,
     required String content,

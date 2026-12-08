@@ -6,6 +6,8 @@ import '../../domain/params/backend_param.dart';
 abstract final class BackendResolverKeys {
   static const name = 'name';
   static const roles = 'roles';
+  static const withDrb = 'drb';
+  static const withExample = 'example';
 }
 
 abstract final class BackendResolver {
@@ -32,12 +34,20 @@ abstract final class BackendResolver {
     // ============ roles ============
     final roles = _parseRoles(data[BackendResolverKeys.roles]);
 
+    // ============ withDrb ============
+    final withDrb = data[BackendResolverKeys.withDrb] == true;
+
+    // ============ withExample ============
+    final withExample = data[BackendResolverKeys.withExample] == true;
+
     final backendPath = p.join(dirPath, backendName);
 
     return BackendParam(
       backendName: backendName,
       backendPath: backendPath,
       roles: roles,
+      withDrb: withDrb,
+      withExample: withExample,
     );
   }
 

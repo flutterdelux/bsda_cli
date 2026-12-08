@@ -30,6 +30,10 @@ class GenModelCommand extends FeatureGateCommand {
         abbr: 'p',
         help:
             'Define model property (e.g., -p "String:id" -p "bool:isPinned:false").',
+      )
+      ..addOption(
+        ModelResolverKeys.table,
+        help: 'Database table name for this model (e.g., --table notes).',
       );
   }
 
@@ -42,7 +46,7 @@ class GenModelCommand extends FeatureGateCommand {
 
   @override
   String get invocation =>
-      'bsda gen --ver <v1> -f <feature> --model <model_name> -p "<type>:<name>[:default]"';
+      'bsda gen --ver <v1> -f <feature> --model <model_name> -p "<type>:<name>[:default]" [--table <table>]';
 
   @override
   bool get featureShouldExists => true;

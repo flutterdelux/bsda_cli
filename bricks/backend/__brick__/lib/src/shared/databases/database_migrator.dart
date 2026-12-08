@@ -1,10 +1,14 @@
 import 'dart:io';
+
+import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 import 'package:postgres/postgres.dart';
 
 class DatabaseMigrator {
   final Pool _pool;
   final String migrationsDir;
+
+  final _log = Logger('DatabaseMigrator');
 
   DatabaseMigrator(this._pool, {this.migrationsDir = 'migrations'});
 
@@ -27,7 +31,7 @@ class DatabaseMigrator {
     // 3. Read .sql files from the migrations directory sequentially.
     final dir = Directory(migrationsDir);
     if (!await dir.exists()) {
-      print('[Migration] Directory "$migrationsDir" not found. Skipping.');
+      _log.warning('Directory "$migrationsDir" not found. Skipping.');
       return;
     }
 
@@ -52,7 +56,7 @@ class DatabaseMigrator {
         continue;
       }
 
-      print('[Migration] Running $filename ...');
+      _log.info('Running $filename ...');
 
       await _pool.runTx((session) async {
         await session.execute(sqlContent);
@@ -65,13 +69,13 @@ class DatabaseMigrator {
       });
 
       appliedCount++;
-      print('[Migration] Completed: $filename');
+      _log.info('Completed: $filename');
     }
 
     if (appliedCount == 0) {
-      print('[Migration] Database is up to date. No new migrations to apply.');
+      _log.info('Database is up to date. No new migrations to apply.');
     } else {
-      print('[Migration] Successfully applied $appliedCount migration(s).');
+      _log.info('Successfully applied $appliedCount migration(s).');
     }
   }
 }

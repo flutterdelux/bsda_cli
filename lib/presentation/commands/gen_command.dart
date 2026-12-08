@@ -1,15 +1,15 @@
 import 'package:args/args.dart';
 import 'package:args/command_runner.dart';
 
-import '../resolvers/crud_resolver.dart';
 import '../resolvers/feature_resolver.dart';
 import '../resolvers/migration_resolver.dart';
 import '../resolvers/model_resolver.dart';
+import '../resolvers/sequence_resolver.dart';
 import '../resolvers/version_resolver.dart';
-import 'gen_crud_command.dart';
 import 'gen_feature_command.dart';
 import 'gen_migration_command.dart';
 import 'gen_model_command.dart';
+import 'gen_sequence_command.dart';
 import 'gen_version_command.dart';
 import 'wrapper/base_command.dart';
 
@@ -18,14 +18,14 @@ class GenCommand extends BaseCommand {
   final GenFeatureCommand _genFeatureCommand;
   final GenMigrationCommand _genMigrationCommand;
   final GenModelCommand _genModelCommand;
-  final GenCrudCommand _genCrudCommand;
+  final GenSequenceCommand _genSequenceCommand;
 
   @override
   final String name = 'gen';
 
   @override
   final String description =
-      'Generate version, feature, model, crud template or migration.';
+      'Generate version, feature, model, sequence template or migration.';
 
   @override
   final ArgParser argParser = ArgParser.allowAnything();
@@ -35,12 +35,12 @@ class GenCommand extends BaseCommand {
     required GenFeatureCommand genFeatureCommand,
     required GenMigrationCommand genMigrationCommand,
     required GenModelCommand genModelCommand,
-    required GenCrudCommand genCrudCommand,
+    required GenSequenceCommand genSequenceCommand,
   }) : _genVersionCommand = genVersionCommand,
        _genFeatureCommand = genFeatureCommand,
        _genMigrationCommand = genMigrationCommand,
        _genModelCommand = genModelCommand,
-       _genCrudCommand = genCrudCommand;
+       _genSequenceCommand = genSequenceCommand;
 
   @override
   Future<int> run() async {
@@ -50,18 +50,17 @@ class GenCommand extends BaseCommand {
     final hasFeature = hasOption(FeatureResolverKeys.feature, abbr: 'f');
     final hasMigration = hasOption(MigrationResolverKeys.migration, abbr: 'm');
     final hasModel = hasOption(ModelResolverKeys.model);
-    final hasCrud = hasFlag(CrudResolverKeys.crud);
+    final hasSeq = hasOption(SequenceResolverKeys.seq);
 
     final isGenVersion =
-        hasVersion && !hasFeature && !hasMigration && !hasModel && !hasCrud;
+        hasVersion && !hasFeature && !hasMigration && !hasModel && !hasSeq;
     final isGenFeature =
-        hasFeature && hasVersion && !hasMigration && !hasModel && !hasCrud;
+        hasFeature && hasVersion && !hasMigration && !hasModel && !hasSeq;
     final isGenModel =
-        hasModel && hasFeature && hasVersion && !hasMigration && !hasCrud;
-    final isGenCrud =
-        hasCrud && hasModel && hasFeature && hasVersion && !hasMigration;
+        hasModel && hasFeature && hasVersion && !hasMigration && !hasSeq;
+    final isGenSequence = hasSeq && hasFeature && hasVersion && !hasMigration;
     final isGenMigration =
-        hasMigration && !hasVersion && !hasFeature && !hasModel && !hasCrud;
+        hasMigration && !hasVersion && !hasFeature && !hasModel && !hasSeq;
 
     final BaseCommand? targetSubcommand = isGenVersion
         ? _genVersionCommand
@@ -69,8 +68,8 @@ class GenCommand extends BaseCommand {
         ? _genFeatureCommand
         : isGenModel
         ? _genModelCommand
-        : isGenCrud
-        ? _genCrudCommand
+        : isGenSequence
+        ? _genSequenceCommand
         : isGenMigration
         ? _genMigrationCommand
         : null;
@@ -81,7 +80,7 @@ class GenCommand extends BaseCommand {
         '  ${_genVersionCommand.invocation}\n'
         '  ${_genFeatureCommand.invocation}\n'
         '  ${_genModelCommand.invocation}\n'
-        '  ${_genCrudCommand.invocation}\n'
+        '  ${_genSequenceCommand.invocation}\n'
         '  ${_genMigrationCommand.invocation}',
       );
     }
@@ -91,7 +90,7 @@ class GenCommand extends BaseCommand {
       ..addCommand(_genFeatureCommand)
       ..addCommand(_genMigrationCommand)
       ..addCommand(_genModelCommand)
-      ..addCommand(_genCrudCommand);
+      ..addCommand(_genSequenceCommand);
 
     return await internalRunner.run([targetSubcommand.name, ...args]) ??
         successCode;

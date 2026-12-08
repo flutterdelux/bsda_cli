@@ -3,6 +3,7 @@ import '../../domain/params/backend_param.dart';
 import '../../domain/params/version_param.dart';
 
 abstract final class VersionResolverKeys {
+  /// `ver`
   static const version = 'ver';
 }
 

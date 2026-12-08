@@ -10,12 +10,16 @@ abstract final class ModelResolverKeys {
 
   /// `prop`
   static const prop = 'prop';
+
+  /// `table`
+  static const table = 'table';
 }
 
 abstract final class ModelResolver {
   static ModelParam resolve({
     required Map<String, dynamic> data,
     required FeatureParam feature,
+    bool isRemoval = false,
   }) {
     // ============ model name ============
     final rawName = data[ModelResolverKeys.model];
@@ -31,6 +35,14 @@ abstract final class ModelResolver {
       throw FormatException(
         'Invalid model name format: "$modelName".\n'
         '${Rules.modelDescription}',
+      );
+    }
+
+    if (isRemoval) {
+      return ModelParam.fromFeature(
+        feature: feature,
+        modelName: modelName,
+        props: const [],
       );
     }
 
@@ -56,10 +68,30 @@ abstract final class ModelResolver {
       props.add(PropResolver.resolve(data: mapData));
     }
 
+    // ============ table ============
+    String? tableName;
+    final rawTable = data[ModelResolverKeys.table];
+    if (rawTable != null) {
+      if (rawTable is! String) {
+        throw const FormatException('Table name must be String type.');
+      }
+      final trimmedTable = rawTable.trim();
+      if (trimmedTable.isNotEmpty) {
+        if (!Rules.modelRegExp.hasMatch(trimmedTable)) {
+          throw FormatException(
+            'Invalid table name format: "$trimmedTable".\n'
+            '${Rules.modelDescription}',
+          );
+        }
+        tableName = trimmedTable;
+      }
+    }
+
     return ModelParam.fromFeature(
       feature: feature,
       modelName: modelName,
       props: props,
+      tableName: tableName,
     );
   }
 }

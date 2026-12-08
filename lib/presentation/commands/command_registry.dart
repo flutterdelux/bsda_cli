@@ -6,14 +6,22 @@ import '../cli_logger.dart';
 import '../di/injection.dart';
 import 'create_command.dart';
 import 'gen_command.dart';
-import 'gen_crud_command.dart';
 import 'gen_feature_command.dart';
 import 'gen_migration_command.dart';
 import 'gen_model_command.dart';
+import 'gen_sequence_command.dart';
 import 'gen_version_command.dart';
+import 'hurl_command.dart';
 import 'maintenance/drb_command.dart';
 import 'maintenance/fix_import_command.dart';
+import 'migrate_command.dart';
+import 'rm_command.dart';
+import 'rm_feature_command.dart';
+import 'rm_model_command.dart';
+import 'rm_sequence_command.dart';
+import 'rm_version_command.dart';
 import 'run_command.dart';
+import 'serve_command.dart';
 
 bool checkVersionFlag(ArgResults parsedArgs, CliLogger logger) {
   if (parsedArgs.flag('version')) {
@@ -69,13 +77,45 @@ void registerCommands(CommandRunner<int> runner) {
         reportService: sl(),
         directoryService: sl(),
       ),
-      genCrudCommand: GenCrudCommand(
-        crudService: sl(),
+      genSequenceCommand: GenSequenceCommand(
+        sequenceService: sl(),
         fileService: sl(),
         configService: sl(),
         logger: sl(),
         reportService: sl(),
         directoryService: sl(),
+      ),
+    ),
+  );
+  runner.addCommand(
+    RmCommand(
+      rmVersionCommand: RmVersionCommand(
+        versionService: sl(),
+        configService: sl(),
+        logger: sl(),
+        reportService: sl(),
+        directoryService: sl(),
+      ),
+      rmFeatureCommand: RmFeatureCommand(
+        featureService: sl(),
+        configService: sl(),
+        logger: sl(),
+        reportService: sl(),
+        directoryService: sl(),
+      ),
+      rmModelCommand: RmModelCommand(
+        modelService: sl(),
+        configService: sl(),
+        logger: sl(),
+        reportService: sl(),
+        directoryService: sl(),
+      ),
+      rmSequenceCommand: RmSequenceCommand(
+        configService: sl(),
+        logger: sl(),
+        reportService: sl(),
+        directoryService: sl(),
+        sequenceService: sl(),
       ),
     ),
   );
@@ -106,6 +146,34 @@ void registerCommands(CommandRunner<int> runner) {
       directoryService: sl(),
       runService: sl(),
       configService: sl(),
+    ),
+  );
+
+  runner.addCommand(
+    MigrateCommand(
+      logger: sl(),
+      reportService: sl(),
+      directoryService: sl(),
+      configService: sl(),
+      migrationService: sl(),
+    ),
+  );
+  runner.addCommand(
+    ServeCommand(
+      logger: sl(),
+      reportService: sl(),
+      directoryService: sl(),
+      configService: sl(),
+      serveService: sl(),
+    ),
+  );
+  runner.addCommand(
+    HurlCommand(
+      configService: sl(),
+      logger: sl(),
+      reportService: sl(),
+      directoryService: sl(),
+      hurlService: sl(),
     ),
   );
 }

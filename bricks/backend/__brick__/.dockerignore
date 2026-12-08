@@ -1,0 +1,14 @@
+.dockerignore
+Dockerfile
+docker-compose.yml
+build/
+.dart_tool/
+.git/
+.github/
+.gitignore
+.idea/
+.packages
+.bsda/
+.env
+.env.*
+.DS_Store
