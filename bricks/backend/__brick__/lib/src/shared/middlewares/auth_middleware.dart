@@ -1,7 +1,7 @@
 import 'package:shelf/shelf.dart';
 
 import '../utils/auth_claims_helper.dart';
-import '../utils/jwt_service.dart';
+import '../utils/jwt_helper.dart';
 import '../utils/response_helper.dart';
 
 Middleware authMiddleware() {
@@ -14,7 +14,7 @@ Middleware authMiddleware() {
       }
 
       final token = authHeader.substring(7);
-      final jwt = JwtService.verifyToken(token);
+      final jwt = JwtHelper.verifyToken(token);
 
       if (jwt == null || jwt.payload[AuthClaimsKeys.tokenType] != 'access') {
         return ResponseHelper.unauthenticated();

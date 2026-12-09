@@ -22,7 +22,7 @@ extension BackendParamX on BackendParam {
   String get sharedMiddlewaresPath => p.join(sharedPath, 'middlewares');
   String get sharedModelsPath => p.join(sharedPath, 'models');
   String get sharedUtilPath => p.join(sharedPath, 'utils');
-  String get sharedValidatorPath => p.join(sharedUtilPath, 'validators');
+  String get sharedValidatorPath => p.join(sharedPath, 'validators');
   String get sharedErrorPath => p.join(sharedPath, 'errors');
 
   String get dateTimeConverterPath =>

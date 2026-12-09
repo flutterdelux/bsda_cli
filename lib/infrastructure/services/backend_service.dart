@@ -169,6 +169,22 @@ class BackendService {
         )
         .join('\n');
 
+    final roleGetterTests = backend.roles
+        .map(
+          (r) =>
+              '''
+    test(''
+        'Given UserRole.${r.camelCase}, '
+        'When is${r.pascalCase} is accessed, '
+        'Then returns true'
+        '', () {
+      const role = UserRole.${r.camelCase};
+
+      expect(role.is${r.pascalCase}, isTrue);
+    });''',
+        )
+        .join('\n\n');
+
     await _generatorService.generate(
       bundle: backendBundle,
       targetPath: backend.backendPath,
@@ -176,6 +192,7 @@ class BackendService {
         'backend_name': backend.backendName,
         'role_entries': roleEntries,
         'role_getters': roleGetters,
+        'role_getter_tests': roleGetterTests,
         'jwt_secret': _generateJwtSecret(),
       },
     );

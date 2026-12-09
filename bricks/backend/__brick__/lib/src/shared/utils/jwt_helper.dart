@@ -3,7 +3,7 @@ import 'package:dart_jsonwebtoken/dart_jsonwebtoken.dart';
 import 'auth_claims_helper.dart';
 import 'env_helper.dart';
 
-class JwtService {
+abstract final class JwtHelper {
   static const type = 'Bearer';
   static const accessTokenExpiry = Duration(hours: 1);
   static const refreshTokenExpiry = Duration(days: 30);
