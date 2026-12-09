@@ -50,6 +50,28 @@ class MigrationService {
     return fileName;
   }
 
+  Future<void> remove({
+    required BackendParam backend,
+    required String target,
+    required Function(String) onProgress,
+  }) async {
+    onProgress('Loading environment...');
+    final envPath = p.join(backend.backendPath, '.env');
+    final envVars = await _envLoaderService.loadFromFile(envPath);
+    final relativeScript = p.relative(
+      backend.rmMigratePath,
+      from: backend.backendPath,
+    );
+
+    onProgress('Checking and removing migration "$target"...');
+    await _processService.runStream(
+      'dart',
+      ['run', relativeScript, target],
+      backend.backendPath,
+      environment: envVars,
+    );
+  }
+
   Future<void> migrate({
     required BackendParam backend,
     required Function(String) onProgress,

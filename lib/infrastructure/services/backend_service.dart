@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:path/path.dart' as p;
 
 import '../../core/constants/cli_info.dart';
@@ -85,10 +87,7 @@ class BackendService {
     await _createRunFile(backend);
 
     onProgress('Copying shared bundle...');
-    await _copySharedBundle(backend);
-
-    onProgress('Updating root .gitignore...');
-    await _updateGitignore(backend.backendPath);
+    await _copyBackendBundle(backend);
 
     onProgress('Installing backend package dependencies...');
     await _installDependencies(backend);
@@ -141,52 +140,6 @@ class BackendService {
     _reportService.addCreated(path);
   }
 
-  Future<void> _updateGitignore(String rootPath) async {
-    final gitignorePath = p.join(rootPath, '.gitignore');
-    final entriesToIgnore = ['${CliInfo.bsdaDirName}/run.sh', '.env'];
-
-    if (!await _fileService.exists(gitignorePath)) {
-      final initialContent = [
-        '# BSDA Config',
-        ...entriesToIgnore,
-        '',
-      ].join('\n');
-      await _fileService.writeAsString(
-        path: gitignorePath,
-        content: initialContent,
-      );
-      _reportService.addCreated(gitignorePath);
-      return;
-    }
-
-    final currentContent = await _fileService.readAsString(gitignorePath);
-    final existingLines = currentContent
-        .split('\n')
-        .map((line) => line.trim())
-        .toSet();
-
-    final missingEntries = entriesToIgnore
-        .where((entry) => !existingLines.contains(entry))
-        .toList();
-
-    if (missingEntries.isEmpty) return;
-
-    final buffer = StringBuffer(currentContent);
-    if (!currentContent.endsWith('\n')) {
-      buffer.writeln();
-    }
-    buffer.writeln('\n# BSDA Config');
-    for (final entry in missingEntries) {
-      buffer.writeln(entry);
-    }
-
-    await _fileService.writeAsString(
-      path: gitignorePath,
-      content: buffer.toString(),
-    );
-    _reportService.addInjected(gitignorePath);
-  }
-
   Future<void> _installDependencies(BackendParam backend) async {
     if (_dependencies.isNotEmpty) {
       await _processService.run('dart', [
@@ -205,7 +158,7 @@ class BackendService {
     }
   }
 
-  Future<void> _copySharedBundle(BackendParam backend) async {
+  Future<void> _copyBackendBundle(BackendParam backend) async {
     final roleEntries =
         '${backend.roles.map((r) => "${r.camelCase}('${r.snakeCase.toUpperCase()}')").join(',\n  ')};';
 
@@ -223,7 +176,16 @@ class BackendService {
         'backend_name': backend.backendName,
         'role_entries': roleEntries,
         'role_getters': roleGetters,
+        'jwt_secret': _generateJwtSecret(),
       },
     );
+  }
+
+  String _generateJwtSecret([int byteLength = 32]) {
+    final random = Random.secure();
+    return List.generate(
+      byteLength,
+      (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
+    ).join();
   }
 }

@@ -78,4 +78,45 @@ class DatabaseMigrator {
       _log.info('Successfully applied $appliedCount migration(s).');
     }
   }
+
+  Future<void> removeMigration(String target) async {
+    final baseName = p.basenameWithoutExtension(target.trim());
+    if (baseName.isEmpty) {
+      throw ArgumentError('Migration name or path cannot be empty.');
+    }
+
+    final filename = '$baseName.sql';
+    final file = File(p.join(migrationsDir, filename));
+
+    if (!await file.exists()) {
+      _log.warning('Migration file "$filename" not found in "$migrationsDir".');
+      return;
+    }
+
+    final applied = await _isMigrationApplied(filename);
+    if (applied) {
+      throw StateError(
+        'Migration "$filename" has already been applied to the database and cannot be removed. '
+        'Create a rollback migration instead.',
+      );
+    }
+
+    await file.delete();
+    _log.info('Removed unapplied migration: $filename');
+  }
+
+  Future<bool> _isMigrationApplied(String filename) async {
+    final tableCheck = await _pool.execute(
+      "SELECT to_regclass('public.schema_migrations')",
+    );
+    if (tableCheck.first[0] == null) return false;
+
+    final rows = await _pool.execute(
+      Sql.named(
+        'SELECT 1 FROM schema_migrations WHERE filename = @filename LIMIT 1',
+      ),
+      parameters: {'filename': filename},
+    );
+    return rows.isNotEmpty;
+  }
 }

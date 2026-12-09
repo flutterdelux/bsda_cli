@@ -2,10 +2,12 @@ import 'package:args/args.dart';
 import 'package:args/command_runner.dart';
 
 import '../resolvers/feature_resolver.dart';
+import '../resolvers/migration_resolver.dart';
 import '../resolvers/model_resolver.dart';
 import '../resolvers/sequence_resolver.dart';
 import '../resolvers/version_resolver.dart';
 import 'rm_feature_command.dart';
+import 'rm_migration_command.dart';
 import 'rm_model_command.dart';
 import 'rm_sequence_command.dart';
 import 'rm_version_command.dart';
@@ -16,6 +18,7 @@ class RmCommand extends BaseCommand {
   final RmFeatureCommand _rmFeatureCommand;
   final RmModelCommand _rmModelCommand;
   final RmSequenceCommand _rmSequenceCommand;
+  final RmMigrationCommand _rmMigrationCommand;
 
   @override
   final String name = 'rm';
@@ -32,10 +35,12 @@ class RmCommand extends BaseCommand {
     required RmFeatureCommand rmFeatureCommand,
     required RmModelCommand rmModelCommand,
     required RmSequenceCommand rmSequenceCommand,
+    required RmMigrationCommand rmMigrationCommand,
   }) : _rmVersionCommand = rmVersionCommand,
        _rmFeatureCommand = rmFeatureCommand,
        _rmModelCommand = rmModelCommand,
-       _rmSequenceCommand = rmSequenceCommand;
+       _rmSequenceCommand = rmSequenceCommand,
+       _rmMigrationCommand = rmMigrationCommand;
 
   @override
   Future<int> run() async {
@@ -45,11 +50,17 @@ class RmCommand extends BaseCommand {
     final hasFeature = hasOption(FeatureResolverKeys.feature, abbr: 'f');
     final hasModel = hasOption(ModelResolverKeys.model);
     final hasSeq = hasOption(SequenceResolverKeys.seq);
+    final hasMigration = hasOption(MigrationResolverKeys.migration, abbr: 'm');
 
-    final isRmVersion = hasVersion && !hasFeature && !hasModel && !hasSeq;
-    final isRmFeature = hasFeature && hasVersion && !hasModel && !hasSeq;
-    final isRmModel = hasModel && hasFeature && hasVersion && !hasSeq;
-    final isRmSequence = hasSeq && hasFeature && hasVersion;
+    final isRmVersion =
+        hasVersion && !hasFeature && !hasModel && !hasSeq && !hasMigration;
+    final isRmFeature =
+        hasFeature && hasVersion && !hasModel && !hasSeq && !hasMigration;
+    final isRmModel =
+        hasModel && hasFeature && hasVersion && !hasSeq && !hasMigration;
+    final isRmSequence = hasSeq && hasFeature && hasVersion && !hasMigration;
+    final isRmMigration =
+        !hasVersion && !hasFeature && !hasModel && !hasSeq && hasMigration;
 
     final BaseCommand? targetSubcommand = isRmVersion
         ? _rmVersionCommand
@@ -59,6 +70,8 @@ class RmCommand extends BaseCommand {
         ? _rmModelCommand
         : isRmSequence
         ? _rmSequenceCommand
+        : isRmMigration
+        ? _rmMigrationCommand
         : null;
 
     if (targetSubcommand == null) {
@@ -67,7 +80,8 @@ class RmCommand extends BaseCommand {
         '  ${_rmVersionCommand.invocation}\n'
         '  ${_rmFeatureCommand.invocation}\n'
         '  ${_rmModelCommand.invocation}\n'
-        '  ${_rmSequenceCommand.invocation}',
+        '  ${_rmSequenceCommand.invocation}\n'
+        '  ${_rmMigrationCommand.invocation}',
       );
     }
 
@@ -75,7 +89,8 @@ class RmCommand extends BaseCommand {
       ..addCommand(_rmVersionCommand)
       ..addCommand(_rmFeatureCommand)
       ..addCommand(_rmModelCommand)
-      ..addCommand(_rmSequenceCommand);
+      ..addCommand(_rmSequenceCommand)
+      ..addCommand(_rmMigrationCommand);
 
     return await internalRunner.run([targetSubcommand.name, ...args]) ??
         successCode;

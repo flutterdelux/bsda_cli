@@ -12,3 +12,6 @@ vars:
   role_getters:
     type: string
     description: Formatted boolean getter methods string for UserRole.
+  jwt_secret:
+    type: string
+    description: Secret key for signing JWT tokens.

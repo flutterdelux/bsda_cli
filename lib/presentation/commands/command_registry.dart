@@ -5,6 +5,7 @@ import '../../core/constants/cli_info.dart';
 import '../cli_logger.dart';
 import '../di/injection.dart';
 import 'create_command.dart';
+import 'doctor_command.dart';
 import 'gen_command.dart';
 import 'gen_feature_command.dart';
 import 'gen_migration_command.dart';
@@ -17,6 +18,7 @@ import 'maintenance/fix_import_command.dart';
 import 'migrate_command.dart';
 import 'rm_command.dart';
 import 'rm_feature_command.dart';
+import 'rm_migration_command.dart';
 import 'rm_model_command.dart';
 import 'rm_sequence_command.dart';
 import 'rm_version_command.dart';
@@ -117,6 +119,13 @@ void registerCommands(CommandRunner<int> runner) {
         directoryService: sl(),
         sequenceService: sl(),
       ),
+      rmMigrationCommand: RmMigrationCommand(
+        configService: sl(),
+        logger: sl(),
+        reportService: sl(),
+        directoryService: sl(),
+        migrationService: sl(),
+      ),
     ),
   );
 
@@ -175,5 +184,8 @@ void registerCommands(CommandRunner<int> runner) {
       directoryService: sl(),
       hurlService: sl(),
     ),
+  );
+  runner.addCommand(
+    DoctorCommand(doctorService: sl(), logger: sl(), directoryService: sl()),
   );
 }

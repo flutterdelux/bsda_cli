@@ -1,6 +1,7 @@
 import 'package:get_it/get_it.dart';
 
 import '../../infrastructure/services/backend_service.dart';
+import '../../infrastructure/services/doctor_service.dart';
 import '../../infrastructure/services/env_loader_service.dart';
 import '../../infrastructure/services/feature_service.dart';
 import '../../infrastructure/services/helpers/config_service.dart';
@@ -122,6 +123,13 @@ void configureDependencies() {
       envLoaderService: sl(),
       processService: sl(),
       directoryService: sl(),
+      fileService: sl(),
+    ),
+  );
+  sl.registerLazySingleton<DoctorService>(
+    () => DoctorService(
+      envLoaderService: sl(),
+      processService: sl(),
       fileService: sl(),
     ),
   );

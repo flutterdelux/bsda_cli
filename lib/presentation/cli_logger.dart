@@ -1,7 +1,7 @@
 import 'package:mason_logger/mason_logger.dart';
 
 class CliLogger {
-  static const _char = (info: 'ℹ', success: '✔', error: '✗');
+  static const _char = (info: 'ℹ', success: '✔', warn: '!', error: '✗');
 
   final Logger _logger = Logger();
 
@@ -15,6 +15,10 @@ class CliLogger {
 
   void success(String message) {
     _logger.info('${green.wrap(_char.success)} $message');
+  }
+
+  void warn(String message) {
+    _logger.warn(message, tag: _char.warn);
   }
 
   void error(String message) {

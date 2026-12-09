@@ -1,7 +1,7 @@
 import 'dart:io';
 
 class ProcessService {
-  Future<void> run(
+  Future<ProcessResult> run(
     String executable,
     List<String> arguments,
     String workingDirPath,
@@ -18,6 +18,8 @@ class ProcessService {
         'Failed to execute command: $executable ${arguments.join(' ')}\n${result.stderr}',
       );
     }
+
+    return result;
   }
 
   Future<void> runStream(
