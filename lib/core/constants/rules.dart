@@ -28,4 +28,12 @@ abstract final class Rules {
   static final propNameRegExp = _snakeCaseRegExp;
   static const propNameDescription =
       'Property name must be in strict snake_case (e.g., name, title, created_at).';
+
+  static final tableRegExp = _snakeCaseRegExp;
+  static const tableDescription =
+      'Table name must be in strict snake_case (e.g., notes, note_categories).';
+
+  static final sequenceRegExp = _snakeCaseRegExp;
+  static const sequenceDescription =
+      'Sequence name must be in strict snake_case (e.g., create_note, get_note_list).';
 }

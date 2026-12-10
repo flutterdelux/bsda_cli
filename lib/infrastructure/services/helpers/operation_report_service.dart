@@ -62,6 +62,7 @@ class OperationReportService {
   void clear() {
     _createdPaths.clear();
     _injectedPaths.clear();
+    _unjectedPaths.clear();
     _removedPaths.clear();
     _skippedPaths.clear();
 

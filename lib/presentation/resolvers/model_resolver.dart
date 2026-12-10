@@ -77,10 +77,10 @@ abstract final class ModelResolver {
       }
       final trimmedTable = rawTable.trim();
       if (trimmedTable.isNotEmpty) {
-        if (!Rules.modelRegExp.hasMatch(trimmedTable)) {
+        if (!Rules.tableRegExp.hasMatch(trimmedTable)) {
           throw FormatException(
             'Invalid table name format: "$trimmedTable".\n'
-            '${Rules.modelDescription}',
+            '${Rules.tableDescription}',
           );
         }
         tableName = trimmedTable;

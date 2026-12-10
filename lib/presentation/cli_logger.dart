@@ -3,7 +3,9 @@ import 'package:mason_logger/mason_logger.dart';
 class CliLogger {
   static const _char = (info: 'ℹ', success: '✔', warn: '!', error: '✗');
 
-  final Logger _logger = Logger();
+  final Logger _logger;
+
+  CliLogger({Logger? logger}) : _logger = logger ?? Logger();
 
   Progress progress(String message) {
     return _logger.progress(message);

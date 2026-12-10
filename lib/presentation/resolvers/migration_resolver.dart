@@ -7,10 +7,10 @@ abstract final class MigrationResolverKeys {
 }
 
 abstract final class MigrationResolver {
-  static MigrationParam resolve(
-    Map<String, dynamic> data,
-    BackendParam backend,
-  ) {
+  static MigrationParam resolve({
+    required Map<String, dynamic> data,
+    required BackendParam backend,
+  }) {
     final rawMigration = data[MigrationResolverKeys.migration];
     if (rawMigration == null) {
       throw const FormatException('Migration name is required.');

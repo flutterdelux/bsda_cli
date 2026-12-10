@@ -53,9 +53,10 @@ abstract final class SequenceResolver {
       throw const FormatException('Sequence name is required.');
     }
     final seqName = rawSeq.trim();
-    if (!Rules.featureRegExp.hasMatch(seqName)) {
+    if (!Rules.sequenceRegExp.hasMatch(seqName)) {
       throw FormatException(
-        'Invalid sequence name format: "$seqName". Must be snake_case.',
+        'Invalid sequence name format: "$seqName".\n'
+        '${Rules.sequenceDescription}.',
       );
     }
 

@@ -20,7 +20,7 @@ class FixImportCommand extends MaintenanceCommand {
   String get description => 'Fixes and organizes imports in the backend.';
 
   @override
-  String get invocation => 'bsda $name';
+  String get invocation => 'bsda fix-import';
 
   @override
   Future<int> handleMaintenance(BackendParam backend) async {

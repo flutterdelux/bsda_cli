@@ -70,7 +70,10 @@ class CreateCommand extends BaseCommand {
       BackendResolverKeys.name: rest.first,
       ...?argResults?.toMap(),
     };
-    final param = BackendResolver.resolve(data, _directoryService.currentPath);
+    final param = BackendResolver.resolve(
+      data: data,
+      dirPath: _directoryService.currentPath,
+    );
 
     if (await _directoryService.exists(param.backendPath)) {
       _logger.error('Backend already exists at ${param.backendPath}.');

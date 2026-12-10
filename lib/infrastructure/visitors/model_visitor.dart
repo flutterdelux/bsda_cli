@@ -72,6 +72,17 @@ class ModelVisitor extends RecursiveAstVisitor<void> {
         }
       }
 
+      if (defaultValue.isEmpty) {
+        for (final annotation in param.metadata) {
+          if (annotation.name.name == 'Default') {
+            final args = annotation.arguments?.arguments;
+            if (args != null && args.isNotEmpty) {
+              defaultValue = args.first.toSource();
+            }
+          }
+        }
+      }
+
       final identifier = actualParam.name;
       if (identifier == null) continue;
 

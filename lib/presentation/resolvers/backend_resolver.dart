@@ -13,7 +13,10 @@ abstract final class BackendResolverKeys {
 abstract final class BackendResolver {
   static const List<String> _defaultRoles = ['user'];
 
-  static BackendParam resolve(Map<String, dynamic> data, String dirPath) {
+  static BackendParam resolve({
+    required Map<String, dynamic> data,
+    required String dirPath,
+  }) {
     // ============ name ============
     final rawName = data[BackendResolverKeys.name];
     if (rawName == null) {

@@ -405,11 +405,11 @@ class SequenceService {
     final current = (await _fileService.readAsString(hurlPath)).trim();
     final newBlock = HurlTemplate.buildBlock(seq, reqProps: reqProps);
 
-    // Ganti blok # @seq: <sequenceName> jika sudah ada, atau append di bawah
+    // Di _injectIntoFeatureHurl:
     final blockPattern = RegExp(
       r'# @seq: ' +
           RegExp.escape(seq.sequenceName) +
-          r'\b[\s\S]*?(?=\n# @seq: |\z)',
+          r'\b[\s\S]*?(?=\n# @seq: |$)',
     );
 
     final String updated;
@@ -574,7 +574,7 @@ class SequenceService {
     final blockPattern = RegExp(
       r'\n?# @seq: ' +
           RegExp.escape(seq.sequenceName) +
-          r'\b[\s\S]*?(?=\n# @seq: |\z)',
+          r'\b[\s\S]*?(?=\n# @seq: |$)',
     );
 
     if (!blockPattern.hasMatch(current)) {
