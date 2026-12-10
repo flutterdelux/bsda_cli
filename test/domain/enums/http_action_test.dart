@@ -8,11 +8,11 @@ void main() {
         'When fromString is called, '
         'Then returns the matching HttpAction enum'
         '', () {
-      expect(HttpAction.fromString('get'), equals(HttpAction.get));
-      expect(HttpAction.fromString('post'), equals(HttpAction.post));
-      expect(HttpAction.fromString('put'), equals(HttpAction.put));
-      expect(HttpAction.fromString('patch'), equals(HttpAction.patch));
-      expect(HttpAction.fromString('delete'), equals(HttpAction.delete));
+      expect(HttpAction.tryParse('get'), equals(HttpAction.get));
+      expect(HttpAction.tryParse('post'), equals(HttpAction.post));
+      expect(HttpAction.tryParse('put'), equals(HttpAction.put));
+      expect(HttpAction.tryParse('patch'), equals(HttpAction.patch));
+      expect(HttpAction.tryParse('delete'), equals(HttpAction.delete));
     });
 
     test(''
@@ -20,19 +20,19 @@ void main() {
         'When fromString is called, '
         'Then trims and parses case-insensitively'
         '', () {
-      expect(HttpAction.fromString('  GET  '), equals(HttpAction.get));
-      expect(HttpAction.fromString('Post'), equals(HttpAction.post));
-      expect(HttpAction.fromString('DELETE'), equals(HttpAction.delete));
+      expect(HttpAction.tryParse('  GET  '), equals(HttpAction.get));
+      expect(HttpAction.tryParse('Post'), equals(HttpAction.post));
+      expect(HttpAction.tryParse('DELETE'), equals(HttpAction.delete));
     });
 
     test(''
         'Given an invalid or empty action string, '
         'When fromString is called, '
-        'Then throws FormatException'
+        'Then return null'
         '', () {
-      expect(() => HttpAction.fromString('options'), throwsFormatException);
-      expect(() => HttpAction.fromString('head'), throwsFormatException);
-      expect(() => HttpAction.fromString(''), throwsFormatException);
+      expect(HttpAction.tryParse('options'), null);
+      expect(HttpAction.tryParse('head'), null);
+      expect(HttpAction.tryParse(''), null);
     });
   });
 }

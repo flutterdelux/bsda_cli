@@ -1,3 +1,5 @@
+import 'package:collection/collection.dart';
+
 enum HttpAction {
   get('get'),
   post('post'),
@@ -8,12 +10,9 @@ enum HttpAction {
   final String value;
   const HttpAction(this.value);
 
-  static HttpAction fromString(String raw) {
-    return HttpAction.values.firstWhere(
+  static HttpAction? tryParse(String raw) {
+    return HttpAction.values.firstWhereOrNull(
       (e) => e.value == raw.trim().toLowerCase(),
-      orElse: () => throw FormatException(
-        'Invalid action: "$raw". Allowed values: get, post, put, patch, delete.',
-      ),
     );
   }
 }

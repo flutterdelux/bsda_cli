@@ -77,7 +77,12 @@ abstract final class SequenceResolver {
         'HTTP action is required (get, post, put, patch, or delete).',
       );
     }
-    final action = HttpAction.fromString(rawAct);
+    final action = HttpAction.tryParse(rawAct);
+    if (action == null) {
+      throw FormatException(
+        'Invalid action: "$rawAct". Allowed values: ${HttpAction.values.map((e) => e.value).join(', ')}.',
+      );
+    }
 
     // ============ path ============
     final rawPath = data[SequenceResolverKeys.path];
