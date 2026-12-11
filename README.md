@@ -2,7 +2,7 @@
 
 [![codecov](https://codecov.io/github/flutterdelux/bsda_cli/graph/badge.svg)](https://codecov.io/github/flutterdelux/bsda_cli)
 
-**Backend Shelf Dart Architecture (BSDA) CLI** is a work-in-progress toolkit for scaffolding Dart backend projects built on Shelf and generating common architecture components.
+**Backend Sequence Driven Architecture (BSDA) CLI** is a toolkit for scaffolding Dart Shelf backends and generating API sequences across handlers, services, and repositories. Version `1.0.0` is the initial release; the broader BSDA architecture and generated structures will continue to evolve.
 
 ## Documentation
 
@@ -18,7 +18,14 @@ Run `bsda doctor` to check the local environment.
 
 ## Install
 
-The first public release is not available yet. During development, activate the CLI from a local checkout:
+After `1.0.0` is published, install the CLI from pub.dev:
+
+```bash
+dart pub global activate bsda_cli
+bsda --version
+```
+
+To run from a source checkout before publication or while contributing:
 
 ```bash
 dart pub global activate --source path .
@@ -33,16 +40,18 @@ dart run bin/bsda_cli.dart --help
 ## Quick start
 
 ```bash
-bsda create api_server --example
-cd api_server
-bsda gen --ver v1
-bsda gen --ver v1 -f notes
-bsda gen --seq create_note --act post --path /notes -f notes --ver v1 --hurl
+bsda create notes_api --example
+cd notes_api
+bsda run
+# Edit migrations/*_create_notes_table.sql to create the notes table.
+bsda migrate
 bsda serve
+# In another terminal, from notes_api:
+bsda hurl --ver v1 -f note
 ```
 
-The generator options are validated by the CLI; consult the [command reference](https://flutter-delux.github.io/bsda_cli/docs/commands) for all supported options and prerequisites.
+The `--example` batch generates the sample note API and its Hurl tests. See [Getting Started](https://flutter-delux.github.io/bsda_cli/docs/getting-started) and the [command reference](https://flutter-delux.github.io/bsda_cli/docs/commands) for setup details and command behavior.
 
 ## Development status
 
-BSDA CLI is in its initial development stage and has not yet been published. Commands and generated project structure may change before the first release. See [CHANGELOG.md](CHANGELOG.md) for the current development scope.
+BSDA CLI is at its initial `1.0.0` release. Commands and generated project structure may evolve as the architecture matures. See [CHANGELOG.md](CHANGELOG.md) for release notes.

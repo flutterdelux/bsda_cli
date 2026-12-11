@@ -3,7 +3,7 @@ import type * as Preset from '@docusaurus/preset-classic';
 
 const config: Config = {
   title: 'BSDA CLI',
-  tagline: 'Backend Shelf Dart Architecture CLI',
+  tagline: 'Backend Sequence Driven Architecture CLI',
   url: 'https://flutter-delux.github.io',
   baseUrl: '/bsda_cli/',
   organizationName: 'flutter-delux',
@@ -25,6 +25,18 @@ const config: Config = {
           sidebarPath: './sidebars.ts',
           showLastUpdateAuthor: true,
           showLastUpdateTime: true,
+          lastVersion: '1.0.0',
+          versions: {
+            current: {
+              label: 'dev',
+              path: 'dev',
+              banner: 'unreleased',
+            },
+            '1.0.0': {
+              label: '1.0.0',
+              banner: 'none',
+            },
+          },
           editUrl: 'https://github.com/flutterdelux/bsda_cli/tree/main/website/',
         },
         blog: false,
@@ -44,6 +56,11 @@ const config: Config = {
       title: 'BSDA CLI',
       items: [
         {to: '/docs/getting-started', label: 'Docs', position: 'left'},
+        {
+          type: 'docsVersionDropdown',
+          position: 'right',
+          dropdownActiveClassDisabled: true,
+        },
         {href: 'https://github.com/flutterdelux/bsda_cli', label: 'GitHub', position: 'right'},
       ],
     },
@@ -56,6 +73,7 @@ const config: Config = {
             {label: 'Getting Started', to: '/docs/getting-started'},
             {label: 'Architecture', to: '/docs/architecture'},
             {label: 'Commands', to: '/docs/commands'},
+            {label: 'Releases', to: '/docs/releases'},
           ],
         },
         {

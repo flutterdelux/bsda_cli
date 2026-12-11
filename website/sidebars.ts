@@ -1,7 +1,28 @@
 import type {SidebarsConfig} from '@docusaurus/plugin-content-docs';
 
 const sidebars: SidebarsConfig = {
-  docsSidebar: ['getting-started', 'architecture', 'commands', 'development'],
+  docsSidebar: [
+    'getting-started',
+    'architecture',
+    {
+      type: 'category',
+      label: 'Commands',
+      link: {type: 'doc', id: 'commands'},
+      items: [
+        'commands/create',
+        'commands/gen',
+        'commands/rm',
+        'commands/run',
+        'commands/drb',
+        'commands/fix-import',
+        'commands/migrate',
+        'commands/serve',
+        'commands/hurl',
+        'commands/doctor',
+      ],
+    },
+    'releases',
+  ],
 };
 
 export default sidebars;

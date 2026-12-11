@@ -4,11 +4,11 @@ sidebar_position: 3
 
 # Architecture (current implementation)
 
-**Backend Shelf Dart Architecture** is the intended expansion of the FSDA family for Dart backend services using Shelf. The architecture specification is not finalized yet. This page therefore documents the generator behavior present in this repository rather than presenting an unimplemented design as a stable contract.
+**Backend Sequence Driven Architecture** focuses on backend development around the **Handler → Service → Repository** sequence. BSDA CLI provides tooling for Dart backends built with Shelf. The detailed architecture specification will be maintained separately; this page documents the CLI's current generated workflow rather than treating an unfinished specification as a stable contract.
 
 ## Current generated workflow
 
-1. `bsda create` scaffolds a backend project from the Mason backend brick and writes BSDA workspace metadata under `.bsda/`.
+1. `bsda create` scaffolds a Shelf backend project and writes BSDA workspace metadata under `.bsda/`.
 2. `bsda gen --ver` creates an API version structure.
 3. `bsda gen --ver ... -f ...` creates a feature scaffold, including handler, service, repository, and model-related structure.
 4. Model generation creates Freezed and JsonSerializable model artifacts.
@@ -22,4 +22,4 @@ sidebar_position: 3
 - `bsda drb` runs build_runner; `bsda fix-import` organizes imports.
 - `bsda run` executes the generated `.bsda/run.sh` batch script.
 
-Exact folder layouts, dependency rules, error handling conventions, and long-term architectural guarantees are still being designed. Treat generated code as an initial scaffold and verify it against the current source and project needs.
+The CLI is a generator and workflow tool; the full architectural rationale and conventions are documented separately. Treat generated code as a starting point and review it against your application's requirements.

@@ -4,9 +4,9 @@ sidebar_position: 1
 
 # BSDA CLI
 
-BSDA means **Backend Shelf Dart Architecture**. BSDA CLI is the companion developer tool for creating Dart backend workspaces based on Shelf and generating recurring project components.
+BSDA means **Backend Sequence Driven Architecture**. BSDA CLI is the companion developer tool for creating Dart backend workspaces with Shelf and generating backend sequences through the **Handler → Service → Repository** flow.
 
-This documentation describes the current implementation in the repository. BSDA's architecture is still under active development; generated structures and command options may change before the first public release.
+This documentation is prepared for the first BSDA CLI release, `1.0.0`. The CLI provides a practical starting structure for Shelf backends. The broader BSDA architecture specification is still evolving, so generated structures and command options may change in future releases.
 
 ## What the CLI currently provides
 

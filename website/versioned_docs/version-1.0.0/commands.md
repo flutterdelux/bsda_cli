@@ -1,0 +1,30 @@
+---
+sidebar_position: 4
+---
+
+# Command Reference
+
+BSDA CLI scaffolds a Shelf backend and generates API operations through the **Handler → Service → Repository** sequence. Each command page documents its syntax, requirements, execution steps, and rerun behavior.
+
+```bash
+bsda --help
+bsda --version
+```
+
+## Workspace and generators
+
+- [`bsda create`](commands/create.md) creates a backend workspace. Use `--example` to prepare a note CRUD batch.
+- [`bsda gen`](commands/gen.md) generates API versions, features, models, handler-service-repository sequences, and migration files.
+- [`bsda rm`](commands/rm.md) removes generated versions, features, models, sequences, or migrations. Review its deletion safeguards first.
+
+## Runtime and maintenance
+
+- [`bsda run`](commands/run.md) executes `.bsda/run.sh`.
+- [`bsda drb`](commands/drb.md) regenerates build_runner outputs.
+- [`bsda fix-import`](commands/fix-import.md) organizes directives and removes unused imports.
+- [`bsda migrate`](commands/migrate.md) applies pending SQL migrations to the configured database.
+- [`bsda serve`](commands/serve.md) starts the Shelf server.
+- [`bsda hurl`](commands/hurl.md) runs Hurl tests against the running server.
+- [`bsda doctor`](commands/doctor.md) checks local tools and project environment.
+
+Start with the [getting started workflow](getting-started.md).
