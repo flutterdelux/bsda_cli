@@ -1,3 +1,9 @@
+## 1.0.1
+
+### Fixed
+
+- Remove leftover `v1` import, dependency v1 registration, and router mount from the backend template's `bin/server.dart`.
+
 ## 1.0.0
 
 Initial release of the BSDA CLI.

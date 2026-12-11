@@ -1,13 +1,12 @@
 import 'dart:io';
 
+import 'package:{{backend_name}}/src/shared/databases/database_client.dart';
 import 'package:{{backend_name}}/src/shared/databases/database_migrator.dart';
 import 'package:{{backend_name}}/src/shared/di/injection.dart';
 import 'package:{{backend_name}}/src/shared/middlewares/error_handler_middleware.dart';
 import 'package:{{backend_name}}/src/shared/middlewares/request_logger_middleware.dart';
 import 'package:{{backend_name}}/src/shared/utils/app_logger.dart';
-import 'package:{{backend_name}}/src/shared/databases/database_client.dart';
 import 'package:{{backend_name}}/src/shared/utils/env_helper.dart';
-import 'package:{{backend_name}}/src/v1/v1.dart';
 import 'package:logging/logging.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as io;
@@ -28,13 +27,11 @@ void main(List<String> args) async {
 
   // 3. Setup Global Dependencies (GetIt)
   await setupGlobalDependencies(dbClient);
-  registerV1Dependencies();
   log.info('Dependencies registered successfully!');
 
   // 4. Setup Root Router & API Versioning
   final rootRouter = Router();
   rootRouter.get('/health', (Request request) => Response.ok('OK'));
-  rootRouter.mount('/api/v1', V1Router().router.call);
 
   // 5. Setup Middleware Pipeline & HTTP Server
   final handler = const Pipeline()

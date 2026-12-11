@@ -1,6 +1,6 @@
 name: bsda_cli
 description: Backend Sequence Driven Architecture CLI for scaffolding and generating Dart Shelf backend sequences.
-version: 1.0.0
+version: 1.0.1
 repository: https://github.com/flutterdelux/bsda_cli
 
 environment:
