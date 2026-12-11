@@ -1,12 +1,12 @@
 # BSDA CLI
 
-[![codecov](https://codecov.io)](https://codecov.io)
+[![codecov](https://codecov.io/github/flutterdelux/bsda_cli/graph/badge.svg)](https://codecov.io/github/flutterdelux/bsda_cli)
 
 **Backend Sequence Driven Architecture (BSDA) CLI** is a toolkit for scaffolding Dart Shelf backends and generating API sequences across handlers, services, and repositories. Version `1.0.0` is released; the broader BSDA architecture and generated structures will continue to evolve.
 
 ## Documentation
 
-See the [BSDA CLI documentation](https://github.io) for setup instructions, architecture notes, and command reference.
+See the [BSDA CLI documentation](https://flutterdelux.github.io/bsda_cli/) for setup instructions, architecture notes, and command reference.
 
 ## Requirements
 
@@ -36,4 +36,4 @@ bsda serve
 bsda hurl --ver v1 -f note
 ```
 
-The `--example` batch generates the sample note API and its Hurl tests. See [Getting Started](https://github.io) and the [command reference](https://github.io) for setup details and command behavior.
+The `--example` batch generates the sample note API and its Hurl tests. See [Getting Started](https://flutterdelux.github.io/bsda_cli/docs/getting-started) and the [command reference](https://flutterdelux.github.io/bsda_cli/docs/commands) for setup details and command behavior.
