@@ -194,6 +194,7 @@ class BackendService {
         'role_getters': roleGetters,
         'role_getter_tests': roleGetterTests,
         'jwt_secret': _generateJwtSecret(),
+        'dot': '.',
       },
     );
   }
