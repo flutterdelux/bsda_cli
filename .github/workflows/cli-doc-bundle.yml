@@ -1,0 +1,44 @@
+name: Build & Publish CLI Documentation Bundle
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'website/docs/**'
+      - 'tool/build-cli-doc-bundle.mjs'
+      - '.github/workflows/cli-doc-bundle.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-cli-doc-bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build CLI docs bundle
+        run: node tool/build-cli-doc-bundle.mjs
+
+      - name: Package bundle
+        run: |
+          cd cli-doc-bundle
+          zip -r ../bsda-cli-doc-bundle.zip .
+
+      - name: Upload to latest GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: cli-doc-bundle-latest
+          name: BSDA CLI Documentation Bundle (Latest)
+          body: |
+            Official BSDA CLI documentation bundle generated from the Docusaurus documentation.
+            Extract the `.bsda/` directory into the root of a BSDA backend workspace.
+          files: bsda-cli-doc-bundle.zip
+          prerelease: false

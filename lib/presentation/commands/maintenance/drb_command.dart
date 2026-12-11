@@ -21,7 +21,7 @@ class DrbCommand extends MaintenanceCommand {
       'Runs "dart run build_runner build --delete-conflicting-outputs --force-jit" in the backend.';
 
   @override
-  String get invocation => 'fsda drb';
+  String get invocation => 'bsda drb';
 
   @override
   Future<int> handleMaintenance(BackendParam backend) async {

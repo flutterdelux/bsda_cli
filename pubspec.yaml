@@ -1,7 +1,7 @@
 name: bsda_cli
-description: A sample command-line application.
+description: Backend Shelf Dart Architecture CLI for scaffolding and generating Shelf backend projects.
 version: 1.0.0
-# repository: https://github.com/my_org/my_repo
+repository: https://github.com/flutterdelux/bsda_cli
 
 environment:
   sdk: ^3.10.7

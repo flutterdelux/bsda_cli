@@ -1,0 +1,77 @@
+import type {Config} from '@docusaurus/types';
+import type * as Preset from '@docusaurus/preset-classic';
+
+const config: Config = {
+  title: 'BSDA CLI',
+  tagline: 'Backend Shelf Dart Architecture CLI',
+  url: 'https://flutter-delux.github.io',
+  baseUrl: '/bsda_cli/',
+  organizationName: 'flutter-delux',
+  projectName: 'bsda_cli',
+  deploymentBranch: 'gh-pages',
+  trailingSlash: false,
+  onBrokenLinks: 'throw',
+  onBrokenAnchors: 'warn',
+  i18n: {
+    defaultLocale: 'en',
+    locales: ['en'],
+  },
+  presets: [
+    [
+      'classic',
+      {
+        docs: {
+          routeBasePath: 'docs',
+          sidebarPath: './sidebars.ts',
+          showLastUpdateAuthor: true,
+          showLastUpdateTime: true,
+          editUrl: 'https://github.com/flutterdelux/bsda_cli/tree/main/website/',
+        },
+        blog: false,
+        theme: {
+          customCss: './src/css/custom.css',
+        },
+      } satisfies Preset.Options,
+    ],
+  ],
+  themeConfig: {
+    colorMode: {
+      defaultMode: 'light',
+      disableSwitch: false,
+      respectPrefersColorScheme: true,
+    },
+    navbar: {
+      title: 'BSDA CLI',
+      items: [
+        {to: '/docs/getting-started', label: 'Docs', position: 'left'},
+        {href: 'https://github.com/flutterdelux/bsda_cli', label: 'GitHub', position: 'right'},
+      ],
+    },
+    footer: {
+      style: 'dark',
+      links: [
+        {
+          title: 'Documentation',
+          items: [
+            {label: 'Getting Started', to: '/docs/getting-started'},
+            {label: 'Architecture', to: '/docs/architecture'},
+            {label: 'Commands', to: '/docs/commands'},
+          ],
+        },
+        {
+          title: 'Community',
+          items: [
+            {label: 'GitHub Repository', href: 'https://github.com/flutterdelux/bsda_cli'},
+            {label: 'Issue Tracker', href: 'https://github.com/flutterdelux/bsda_cli/issues'},
+          ],
+        },
+      ],
+      copyright: `Copyright © ${new Date().getFullYear()} Flutter Delux.`,
+    },
+    prism: {
+      additionalLanguages: ['dart', 'bash', 'yaml', 'json'],
+    },
+  } satisfies Preset.ThemeConfig,
+};
+
+export default config;

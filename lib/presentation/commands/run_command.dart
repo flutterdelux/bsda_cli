@@ -21,7 +21,7 @@ class RunCommand extends WorkspaceGuardCommand {
   String get description => 'Run BSDA CLI Batch.';
 
   @override
-  String get invocation => 'fsda $name';
+  String get invocation => 'bsda $name';
 
   @override
   Future<int> handle(BackendParam backend) async {
