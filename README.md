@@ -1,12 +1,12 @@
 # BSDA CLI
 
-[![codecov](https://codecov.io/github/flutterdelux/bsda_cli/graph/badge.svg)](https://codecov.io/github/flutterdelux/bsda_cli)
+[![codecov](https://codecov.io)](https://codecov.io)
 
-**Backend Sequence Driven Architecture (BSDA) CLI** is a toolkit for scaffolding Dart Shelf backends and generating API sequences across handlers, services, and repositories. Version `1.0.0` is the initial release; the broader BSDA architecture and generated structures will continue to evolve.
+**Backend Sequence Driven Architecture (BSDA) CLI** is a toolkit for scaffolding Dart Shelf backends and generating API sequences across handlers, services, and repositories. Version `1.0.0` is released; the broader BSDA architecture and generated structures will continue to evolve.
 
 ## Documentation
 
-See the [BSDA CLI documentation](https://flutter-delux.github.io/bsda_cli/) for setup instructions, architecture notes, and command reference.
+See the [BSDA CLI documentation](https://github.io) for setup instructions, architecture notes, and command reference.
 
 ## Requirements
 
@@ -18,23 +18,9 @@ Run `bsda doctor` to check the local environment.
 
 ## Install
 
-After `1.0.0` is published, install the CLI from pub.dev:
-
 ```bash
 dart pub global activate bsda_cli
 bsda --version
-```
-
-To run from a source checkout before publication or while contributing:
-
-```bash
-dart pub global activate --source path .
-```
-
-Or run it without global activation:
-
-```bash
-dart run bin/bsda_cli.dart --help
 ```
 
 ## Quick start
@@ -50,8 +36,4 @@ bsda serve
 bsda hurl --ver v1 -f note
 ```
 
-The `--example` batch generates the sample note API and its Hurl tests. See [Getting Started](https://flutter-delux.github.io/bsda_cli/docs/getting-started) and the [command reference](https://flutter-delux.github.io/bsda_cli/docs/commands) for setup details and command behavior.
-
-## Development status
-
-BSDA CLI is at its initial `1.0.0` release. Commands and generated project structure may evolve as the architecture matures. See [CHANGELOG.md](CHANGELOG.md) for release notes.
+The `--example` batch generates the sample note API and its Hurl tests. See [Getting Started](https://github.io) and the [command reference](https://github.io) for setup details and command behavior.
