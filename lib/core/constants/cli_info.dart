@@ -2,7 +2,7 @@ import 'package:mason/mason.dart';
 
 abstract final class CliInfo {
   static const name = 'bsda';
-  static const version = '1.0.2';
+  static const version = '1.0.3';
   static const description = 'Backend Sequence Driven Architecture CLI';
   static const dartSdk = '^3.10.7';
 

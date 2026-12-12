@@ -1,3 +1,9 @@
+## 1.0.3
+
+### Fixed
+
+- Rebuild bundle for 1.0.2
+
 ## 1.0.2
 
 ### Changed
