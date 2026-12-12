@@ -1,7 +1,11 @@
+import 'dart:io';
+
 import 'package:args/command_runner.dart';
 import 'package:bsda_cli/domain/params/backend_param.dart';
+import 'package:bsda_cli/domain/params/sequence_param.dart';
 import 'package:bsda_cli/presentation/commands/gen/gen_sequence_command.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
 import '../../../helpers/mocks.dart';
@@ -18,16 +22,22 @@ void main() {
     late MockOperationReportService mockReport;
     late MockSequenceService mockSequenceService;
     late CommandRunner<int> runner;
+    late Directory workspaceDir;
+    late BackendParam workspace;
+    late String reqPath;
 
-    const workspace = BackendParam(
-      backendName: 'delux_pos',
-      backendPath: '/tmp/delux_pos',
-    );
-    const modelPath = '/tmp/delux_pos/lib/src/v1/note/models/note.dart';
-    const reqPath =
-        '/tmp/delux_pos/lib/src/v1/note/models/note_create_request.dart';
-
-    setUp(() {
+    setUp(() async {
+      workspaceDir = await Directory.systemTemp.createTemp(
+        'gen_sequence_test_',
+      );
+      workspace = BackendParam(
+        backendName: 'delux_pos',
+        backendPath: workspaceDir.path,
+      );
+      reqPath = p.join(
+        workspaceDir.path,
+        'lib/src/v1/note/models/note_create_request.dart',
+      );
       mockConfig = MockConfigService();
       mockLogger = MockCliLogger();
       mockProgress = MockProgress();
@@ -38,10 +48,10 @@ void main() {
 
       when(() => mockConfig.bsdaWorkspace).thenAnswer((_) async => workspace);
       when(
-        () => mockDir.exists('/tmp/delux_pos/lib/src/v1'),
+        () => mockDir.exists(p.join(workspaceDir.path, 'lib/src/v1')),
       ).thenAnswer((_) async => true);
       when(
-        () => mockDir.exists('/tmp/delux_pos/lib/src/v1/note'),
+        () => mockDir.exists(p.join(workspaceDir.path, 'lib/src/v1/note')),
       ).thenAnswer((_) async => true);
       when(() => mockLogger.progress(any())).thenReturn(mockProgress);
       when(
@@ -61,12 +71,18 @@ void main() {
       runner = CommandRunner<int>('bsda', 'test')..addCommand(cmd);
     });
 
+    tearDown(() async {
+      if (await workspaceDir.exists()) {
+        await workspaceDir.delete(recursive: true);
+      }
+    });
+
     test(''
-        'Given referenced --model file does not exist, '
+        'Given referenced --req file does not exist in the feature, '
         'When GenSequenceCommand runs, '
         'Then logs error and returns errorUsage (64)'
         '', () async {
-      when(() => mockFile.exists(modelPath)).thenAnswer((_) async => false);
+      when(() => mockFile.exists(reqPath)).thenAnswer((_) async => false);
 
       final exitCode = await runner.run([
         'sequence',
@@ -82,6 +98,8 @@ void main() {
         '/notes',
         '--model',
         'note',
+        '--req',
+        'note_create_request',
       ]);
 
       expect(exitCode, equals(64));
@@ -93,7 +111,6 @@ void main() {
         'When GenSequenceCommand runs, '
         'Then generates sequence and returns successCode (0)'
         '', () async {
-      when(() => mockFile.exists(modelPath)).thenAnswer((_) async => true);
       when(() => mockFile.exists(reqPath)).thenAnswer((_) async => true);
       when(
         () => mockSequenceService.generate(
@@ -122,6 +139,16 @@ void main() {
       ]);
 
       expect(exitCode, equals(0));
+      final sequence =
+          verify(
+                () => mockSequenceService.generate(
+                  sequence: captureAny(named: 'sequence'),
+                  onProgress: any(named: 'onProgress'),
+                ),
+              ).captured.single
+              as SequenceParam;
+      expect(sequence.modelName, 'note');
+      expect(sequence.reqModelName, 'note_create_request');
       verify(
         () => mockProgress.complete(
           'Sequence "create_note" generated successfully!',

@@ -4,6 +4,7 @@ import 'package:bsda_cli/domain/params/feature_param.dart';
 import 'package:bsda_cli/domain/params/hurl_param.dart';
 import 'package:bsda_cli/domain/params/migration_param.dart';
 import 'package:bsda_cli/domain/params/model_param.dart';
+import 'package:bsda_cli/domain/params/seed_param.dart';
 import 'package:bsda_cli/domain/params/sequence_param.dart';
 import 'package:bsda_cli/domain/params/version_param.dart';
 import 'package:bsda_cli/infrastructure/services/backend_service.dart';
@@ -24,6 +25,7 @@ import 'package:bsda_cli/infrastructure/services/maintenance/refresh_service.dar
 import 'package:bsda_cli/infrastructure/services/migration_service.dart';
 import 'package:bsda_cli/infrastructure/services/model_service.dart';
 import 'package:bsda_cli/infrastructure/services/run_service.dart';
+import 'package:bsda_cli/infrastructure/services/seed_service.dart';
 import 'package:bsda_cli/infrastructure/services/sequence_service.dart';
 import 'package:bsda_cli/infrastructure/services/serve_service.dart';
 import 'package:bsda_cli/infrastructure/services/version_service.dart';
@@ -73,6 +75,8 @@ class MockSequenceService extends Mock implements SequenceService {}
 
 class MockMigrationService extends Mock implements MigrationService {}
 
+class MockSeedService extends Mock implements SeedService {}
+
 class MockHurlService extends Mock implements HurlService {}
 
 class MockDoctorService extends Mock implements DoctorService {}
@@ -119,6 +123,9 @@ void registerCommonFallbackValues() {
   );
   registerFallbackValue(
     MigrationParam.fromBackend(backend: backend, migrationName: 'init'),
+  );
+  registerFallbackValue(
+    SeedParam.fromBackend(backend: backend, seedName: 'init'),
   );
   registerFallbackValue(HurlParam.fromBackend(backend: backend));
 }

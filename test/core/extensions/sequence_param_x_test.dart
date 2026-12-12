@@ -35,8 +35,12 @@ void main() {
       expect(seq.paramArg, isEmpty);
       expect(seq.pathParams, isEmpty);
       expect(
-        seq.modelPath,
+        seq.featureModelPath,
         equals('/tmp/delux_pos/lib/src/v1/note/models/note.dart'),
+      );
+      expect(
+        seq.sharedModelPath,
+        equals('/tmp/delux_pos/lib/src/shared/models/note.dart'),
       );
       expect(seq.reqModelPath, isNull);
     });
@@ -64,6 +68,12 @@ void main() {
       expect(seq.paramSignature, equals('NoteUpdateRequest noteUpdateRequest'));
       expect(seq.paramArg, equals('noteUpdateRequest'));
       expect(seq.pathParams, equals(['note_id', 'id']));
+      expect(
+        seq.reqModelPath,
+        equals(
+          '/tmp/delux_pos/lib/src/v1/note/models/note_update_request.dart',
+        ),
+      );
     });
 
     test(''

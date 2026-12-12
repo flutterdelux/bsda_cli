@@ -36,4 +36,18 @@ bsda serve
 bsda hurl --ver v1 -f note
 ```
 
+For a disposable development database reset, reapply all migrations and seeds with `bsda migrate --fresh --seed`. This drops every object and row in PostgreSQL's `public` schema. Production (`IS_PROD=true`) requires an additional `--force` override.
+
 The `--example` batch generates the sample note API and its Hurl tests. See [Getting Started](https://flutterdelux.github.io/bsda_cli/docs/getting-started) and the [command reference](https://flutterdelux.github.io/bsda_cli/docs/commands) for setup details and command behavior.
+
+## Database seeds
+
+Keep schema changes in migration files and insert/reference data in named seed files:
+
+```bash
+bsda gen --seed initial_roles
+# Edit seeds/initial_roles.sql; do not put credentials or password hashes in SQL.
+bsda seed
+```
+
+Seed files are tracked separately and applied once. `bsda rm --seed <seed_name>` removes only a seed that has not been applied. For password bootstrap/reset, use application-side logic that reads secrets securely and hashes passwords dynamically.

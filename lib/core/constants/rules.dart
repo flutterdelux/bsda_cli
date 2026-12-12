@@ -21,6 +21,11 @@ abstract final class Rules {
       'Migration name must be in strict snake_case '
       '(e.g., create_notes_table, add_is_pinned_to_notes).';
 
+  static final seedRegExp = _snakeCaseRegExp;
+  static const seedDescription =
+      'Seed name must be in strict snake_case '
+      '(e.g., initial_roles, sample_notes).';
+
   static final modelRegExp = _snakeCaseRegExp;
   static const modelDescription =
       'Model name must be in strict snake_case (e.g., note, user_response).';

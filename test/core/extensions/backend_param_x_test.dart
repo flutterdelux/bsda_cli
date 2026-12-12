@@ -23,6 +23,8 @@ void main() {
         backend.rmMigratePath,
         equals('/tmp/delux_pos/bin/rm_migrate.dart'),
       );
+      expect(backend.seedPath, equals('/tmp/delux_pos/bin/seed.dart'));
+      expect(backend.rmSeedPath, equals('/tmp/delux_pos/bin/rm_seed.dart'));
       expect(backend.serverPath, equals('/tmp/delux_pos/bin/server.dart'));
       expect(backend.hurlPath, equals('/tmp/delux_pos/test/hurl'));
     });

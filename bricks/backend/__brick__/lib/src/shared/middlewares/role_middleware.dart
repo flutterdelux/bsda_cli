@@ -1,22 +1,19 @@
 import 'package:shelf/shelf.dart';
 
+import '../enums/user_role.dart';
 import '../utils/auth_claims_helper.dart';
 import '../utils/response_helper.dart';
 
-Middleware roleMiddleware({required Set<String> allowedRoles}) {
-  final normalizedAllowedRoles = allowedRoles
-      .map((role) => role.toUpperCase())
-      .toSet();
-
+Middleware roleMiddleware({required Set<UserRole> allowedRoles}) {
   return (Handler innerHandler) {
     return (Request request) {
       final role = AuthClaimsHelper.readRoleFromClaims(request);
 
-      if (role == null || role.isEmpty) {
+      if (role == null) {
         return ResponseHelper.unauthenticated();
       }
 
-      if (!normalizedAllowedRoles.contains(role.toUpperCase())) {
+      if (!allowedRoles.contains(role)) {
         return ResponseHelper.forbidden();
       }
 

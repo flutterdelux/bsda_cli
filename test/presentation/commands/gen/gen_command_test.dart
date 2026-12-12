@@ -4,6 +4,7 @@ import 'package:bsda_cli/presentation/commands/gen/gen_command.dart';
 import 'package:bsda_cli/presentation/commands/gen/gen_feature_command.dart';
 import 'package:bsda_cli/presentation/commands/gen/gen_migration_command.dart';
 import 'package:bsda_cli/presentation/commands/gen/gen_model_command.dart';
+import 'package:bsda_cli/presentation/commands/gen/gen_seed_command.dart';
 import 'package:bsda_cli/presentation/commands/gen/gen_sequence_command.dart';
 import 'package:bsda_cli/presentation/commands/gen/gen_version_command.dart';
 import 'package:mocktail/mocktail.dart';
@@ -24,6 +25,7 @@ void main() {
     late MockVersionService mockVersionService;
     late MockFeatureService mockFeatureService;
     late MockMigrationService mockMigrationService;
+    late MockSeedService mockSeedService;
     late MockModelService mockModelService;
     late MockSequenceService mockSequenceService;
     late CommandRunner<int> runner;
@@ -43,6 +45,7 @@ void main() {
       mockVersionService = MockVersionService();
       mockFeatureService = MockFeatureService();
       mockMigrationService = MockMigrationService();
+      mockSeedService = MockSeedService();
       mockModelService = MockModelService();
       mockSequenceService = MockSequenceService();
 
@@ -92,6 +95,13 @@ void main() {
           reportService: mockReport,
           directoryService: mockDir,
         ),
+        genSeedCommand: GenSeedCommand(
+          seedService: mockSeedService,
+          configService: mockConfig,
+          logger: mockLogger,
+          reportService: mockReport,
+          directoryService: mockDir,
+        ),
       );
       runner = CommandRunner<int>('bsda', 'test')..addCommand(genCmd);
     });
@@ -106,6 +116,29 @@ void main() {
         () => runner.run(['gen', '-f', 'note']),
         throwsA(isA<UsageException>()),
       );
+    });
+
+    test(''
+        'Given --seed initial_roles only, '
+        'When bsda gen runs, '
+        'Then routes to GenSeedCommand'
+        '', () async {
+      when(
+        () => mockSeedService.generate(
+          seed: any(named: 'seed'),
+          onProgress: any(named: 'onProgress'),
+        ),
+      ).thenAnswer((_) async => 'initial_roles.sql');
+
+      final exitCode = await runner.run(['gen', '--seed', 'initial_roles']);
+
+      expect(exitCode, equals(0));
+      verify(
+        () => mockSeedService.generate(
+          seed: any(named: 'seed'),
+          onProgress: any(named: 'onProgress'),
+        ),
+      ).called(1);
     });
 
     test(''

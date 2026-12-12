@@ -205,5 +205,64 @@ void main() {
       );
       expect(cleanedHurl.trim(), isEmpty);
     });
+
+    test(''
+        'Given the return model exists only in shared/models, '
+        'When a sequence is generated, '
+        'Then repository and service imports reference the shared model'
+        '', () async {
+      final featureModelPath = p.join(
+        tempDir.path,
+        'lib/src/v1/note/models/note.dart',
+      );
+      final sharedModelPath = p.join(
+        tempDir.path,
+        'lib/src/shared/models/note.dart',
+      );
+      final modelContent = await fileService.readAsString(featureModelPath);
+      await fileService.delete(featureModelPath);
+      await fileService.writeAsString(
+        path: sharedModelPath,
+        content: modelContent,
+      );
+
+      final sequence = SequenceParam(
+        backendName: 'delux_pos',
+        backendPath: tempDir.path,
+        versionName: 'v1',
+        featureName: 'note',
+        sequenceName: 'get_note_list',
+        action: HttpAction.get,
+        routePath: '/notes',
+        isList: true,
+        modelName: 'note',
+      );
+
+      await sequenceService.generate(sequence: sequence, onProgress: (_) {});
+
+      final repoPath = p.join(
+        tempDir.path,
+        'lib/src/v1/note/repositories/note_repository.dart',
+      );
+      final servicePath = p.join(
+        tempDir.path,
+        'lib/src/v1/note/services/note_service.dart',
+      );
+      final sharedImport = p.relative(
+        sharedModelPath,
+        from: p.dirname(repoPath),
+      );
+
+      expect(
+        await fileService.readAsString(repoPath),
+        contains("import '$sharedImport';"),
+      );
+      expect(
+        await fileService.readAsString(servicePath),
+        contains(
+          "import '${p.relative(sharedModelPath, from: p.dirname(servicePath))}';",
+        ),
+      );
+    });
   });
 }

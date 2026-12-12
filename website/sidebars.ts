@@ -16,6 +16,7 @@ const sidebars: SidebarsConfig = {
         'commands/drb',
         'commands/fix-import',
         'commands/migrate',
+        'commands/seed',
         'commands/serve',
         'commands/hurl',
         'commands/doctor',

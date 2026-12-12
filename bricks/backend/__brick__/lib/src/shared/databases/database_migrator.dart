@@ -12,6 +12,18 @@ class DatabaseMigrator {
 
   DatabaseMigrator(this._pool, {this.migrationsDir = 'migrations'});
 
+  /// Drops all objects in the public schema and recreates it for a fresh run.
+  /// This is intentionally destructive; the CLI protects production with an
+  /// explicit --force requirement when IS_PROD=true.
+  Future<void> fresh() async {
+    _log.warning(
+      'Dropping and recreating schema "public". All schema objects and data will be removed.',
+    );
+    await _pool.execute('DROP SCHEMA IF EXISTS public CASCADE');
+    await _pool.execute('CREATE SCHEMA public AUTHORIZATION CURRENT_USER');
+    await _pool.execute('GRANT USAGE ON SCHEMA public TO PUBLIC');
+  }
+
   Future<void> migrate() async {
     // 1. Ensure the migration tracking table exists.
     await _pool.execute('''
@@ -59,7 +71,7 @@ class DatabaseMigrator {
       _log.info('Running $filename ...');
 
       await _pool.runTx((session) async {
-        await session.execute(sqlContent);
+        await session.execute(sqlContent, queryMode: QueryMode.simple);
         await session.execute(
           Sql.named(
             'INSERT INTO schema_migrations (filename) VALUES (@filename)',

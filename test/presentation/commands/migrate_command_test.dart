@@ -49,6 +49,9 @@ void main() {
         () => mockMigration.migrate(
           backend: any(named: 'backend'),
           onProgress: any(named: 'onProgress'),
+          fresh: any(named: 'fresh'),
+          seed: any(named: 'seed'),
+          force: any(named: 'force'),
         ),
       ).thenAnswer((_) async {});
 
@@ -69,6 +72,9 @@ void main() {
         () => mockMigration.migrate(
           backend: any(named: 'backend'),
           onProgress: any(named: 'onProgress'),
+          fresh: any(named: 'fresh'),
+          seed: any(named: 'seed'),
+          force: any(named: 'force'),
         ),
       ).thenThrow(Exception('Connection refused'));
 
@@ -76,6 +82,50 @@ void main() {
 
       expect(exitCode, equals(1));
       verify(() => mockProgress.fail(any())).called(1);
+    });
+
+    test('fresh seed flags are forwarded to MigrationService', () async {
+      when(
+        () => mockMigration.migrate(
+          backend: any(named: 'backend'),
+          onProgress: any(named: 'onProgress'),
+          fresh: any(named: 'fresh'),
+          seed: any(named: 'seed'),
+          force: any(named: 'force'),
+        ),
+      ).thenAnswer((_) async {});
+
+      final result = await runner.run(['migrate', '--fresh', '--seed']);
+
+      expect(result, 0);
+      verify(
+        () => mockMigration.migrate(
+          backend: any(named: 'backend'),
+          onProgress: any(named: 'onProgress'),
+          fresh: true,
+          seed: true,
+          force: false,
+        ),
+      ).called(1);
+      verify(
+        () => mockProgress.complete('Database migrations and seeds finished.'),
+      ).called(1);
+    });
+
+    test('--force without --fresh is rejected as a usage error', () async {
+      final result = await runner.run(['migrate', '--force']);
+
+      expect(result, 64);
+      verify(() => mockLogger.error(any())).called(1);
+      verifyNever(
+        () => mockMigration.migrate(
+          backend: any(named: 'backend'),
+          onProgress: any(named: 'onProgress'),
+          fresh: any(named: 'fresh'),
+          seed: any(named: 'seed'),
+          force: any(named: 'force'),
+        ),
+      );
     });
   });
 }

@@ -18,6 +18,7 @@ import '../../infrastructure/services/maintenance/refresh_service.dart';
 import '../../infrastructure/services/migration_service.dart';
 import '../../infrastructure/services/model_service.dart';
 import '../../infrastructure/services/run_service.dart';
+import '../../infrastructure/services/seed_service.dart';
 import '../../infrastructure/services/sequence_service.dart';
 import '../../infrastructure/services/serve_service.dart';
 import '../../infrastructure/services/version_service.dart';
@@ -75,6 +76,15 @@ void configureDependencies() {
   );
   sl.registerLazySingleton<MigrationService>(
     () => MigrationService(
+      directoryService: sl(),
+      fileService: sl(),
+      reportService: sl(),
+      envLoaderService: sl(),
+      processService: sl(),
+    ),
+  );
+  sl.registerLazySingleton<SeedService>(
+    () => SeedService(
       directoryService: sl(),
       fileService: sl(),
       reportService: sl(),

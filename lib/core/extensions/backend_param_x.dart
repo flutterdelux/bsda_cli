@@ -14,6 +14,8 @@ extension BackendParamX on BackendParam {
 
   String get migratePath => p.join(backendPath, 'bin', 'migrate.dart');
   String get rmMigratePath => p.join(backendPath, 'bin', 'rm_migrate.dart');
+  String get seedPath => p.join(backendPath, 'bin', 'seed.dart');
+  String get rmSeedPath => p.join(backendPath, 'bin', 'rm_seed.dart');
   String get serverPath => p.join(backendPath, 'bin', 'server.dart');
 
   String get srcPath => p.join(backendPath, 'lib', 'src');

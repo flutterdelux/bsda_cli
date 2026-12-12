@@ -4,12 +4,14 @@ import 'package:args/command_runner.dart';
 import '../../resolvers/feature_resolver.dart';
 import '../../resolvers/migration_resolver.dart';
 import '../../resolvers/model_resolver.dart';
+import '../../resolvers/seed_resolver.dart';
 import '../../resolvers/sequence_resolver.dart';
 import '../../resolvers/version_resolver.dart';
 import '../wrapper/base_command.dart';
 import 'rm_feature_command.dart';
 import 'rm_migration_command.dart';
 import 'rm_model_command.dart';
+import 'rm_seed_command.dart';
 import 'rm_sequence_command.dart';
 import 'rm_version_command.dart';
 
@@ -19,13 +21,14 @@ class RmCommand extends BaseCommand {
   final RmModelCommand _rmModelCommand;
   final RmSequenceCommand _rmSequenceCommand;
   final RmMigrationCommand _rmMigrationCommand;
+  final RmSeedCommand _rmSeedCommand;
 
   @override
   final String name = 'rm';
 
   @override
   final String description =
-      'Remove version, feature, model, sequence template.';
+      'Remove a generated version, feature, model, sequence, migration, or seed.';
 
   @override
   final ArgParser argParser = ArgParser.allowAnything();
@@ -36,11 +39,13 @@ class RmCommand extends BaseCommand {
     required RmModelCommand rmModelCommand,
     required RmSequenceCommand rmSequenceCommand,
     required RmMigrationCommand rmMigrationCommand,
+    required RmSeedCommand rmSeedCommand,
   }) : _rmVersionCommand = rmVersionCommand,
        _rmFeatureCommand = rmFeatureCommand,
        _rmModelCommand = rmModelCommand,
        _rmSequenceCommand = rmSequenceCommand,
-       _rmMigrationCommand = rmMigrationCommand;
+       _rmMigrationCommand = rmMigrationCommand,
+       _rmSeedCommand = rmSeedCommand;
 
   @override
   Future<int> run() async {
@@ -51,16 +56,45 @@ class RmCommand extends BaseCommand {
     final hasModel = hasOption(ModelResolverKeys.model);
     final hasSeq = hasOption(SequenceResolverKeys.seq);
     final hasMigration = hasOption(MigrationResolverKeys.migration, abbr: 'm');
+    final hasSeed = hasOption(SeedResolverKeys.seed);
 
     final isRmVersion =
-        hasVersion && !hasFeature && !hasModel && !hasSeq && !hasMigration;
+        hasVersion &&
+        !hasFeature &&
+        !hasModel &&
+        !hasSeq &&
+        !hasMigration &&
+        !hasSeed;
     final isRmFeature =
-        hasFeature && hasVersion && !hasModel && !hasSeq && !hasMigration;
+        hasFeature &&
+        hasVersion &&
+        !hasModel &&
+        !hasSeq &&
+        !hasMigration &&
+        !hasSeed;
     final isRmModel =
-        hasModel && hasFeature && hasVersion && !hasSeq && !hasMigration;
-    final isRmSequence = hasSeq && hasFeature && hasVersion && !hasMigration;
+        hasModel &&
+        hasFeature &&
+        hasVersion &&
+        !hasSeq &&
+        !hasMigration &&
+        !hasSeed;
+    final isRmSequence =
+        hasSeq && hasFeature && hasVersion && !hasMigration && !hasSeed;
     final isRmMigration =
-        !hasVersion && !hasFeature && !hasModel && !hasSeq && hasMigration;
+        !hasVersion &&
+        !hasFeature &&
+        !hasModel &&
+        !hasSeq &&
+        hasMigration &&
+        !hasSeed;
+    final isRmSeed =
+        hasSeed &&
+        !hasVersion &&
+        !hasFeature &&
+        !hasModel &&
+        !hasSeq &&
+        !hasMigration;
 
     final BaseCommand? targetSubcommand = isRmVersion
         ? _rmVersionCommand
@@ -72,6 +106,8 @@ class RmCommand extends BaseCommand {
         ? _rmSequenceCommand
         : isRmMigration
         ? _rmMigrationCommand
+        : isRmSeed
+        ? _rmSeedCommand
         : null;
 
     if (targetSubcommand == null) {
@@ -81,7 +117,8 @@ class RmCommand extends BaseCommand {
         '  ${_rmFeatureCommand.invocation}\n'
         '  ${_rmModelCommand.invocation}\n'
         '  ${_rmSequenceCommand.invocation}\n'
-        '  ${_rmMigrationCommand.invocation}',
+        '  ${_rmMigrationCommand.invocation}\n'
+        '  ${_rmSeedCommand.invocation}',
       );
     }
 
@@ -90,7 +127,8 @@ class RmCommand extends BaseCommand {
       ..addCommand(_rmFeatureCommand)
       ..addCommand(_rmModelCommand)
       ..addCommand(_rmSequenceCommand)
-      ..addCommand(_rmMigrationCommand);
+      ..addCommand(_rmMigrationCommand)
+      ..addCommand(_rmSeedCommand);
 
     return await internalRunner.run([targetSubcommand.name, ...args]) ??
         successCode;

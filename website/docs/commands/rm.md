@@ -4,7 +4,7 @@ title: bsda rm
 
 # `bsda rm`
 
-Removes a generated API version, feature, model, sequence, or SQL migration. The option combination selects the target. No removal command asks for confirmation.
+Removes a generated API version, feature, model, sequence, SQL migration, or unapplied SQL seed. The option combination selects the target. No removal command asks for confirmation.
 
 ### Workspace Guard and Safety
 
@@ -101,6 +101,28 @@ bsda rm -m 20261211120000_create_notes_table.sql
 
 - A missing migration file is a warning/no-op.
 - An applied migration cannot be removed through this command.
+
+## Remove a seed
+
+```bash
+bsda rm --seed initial_roles
+```
+
+### Options and Requirements
+
+- `--seed <name>`: required lowercase `snake_case` seed name.
+- Run from the backend root. The configured database must be reachable to check the seed tracking table.
+
+### What Happens
+
+1. Loads `.env` and invokes `bin/rm_seed.dart`.
+2. Checks whether `seeds/<seed_name>.sql` is recorded in `database_seeds`.
+3. Deletes the file only when it has not been applied.
+
+### Rerun Behavior
+
+- Missing files are reported as a warning/no-op.
+- Applied seeds cannot be removed; create a new corrective seed instead.
 
 ## Safety and reruns
 

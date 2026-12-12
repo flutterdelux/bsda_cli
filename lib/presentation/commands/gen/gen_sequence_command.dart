@@ -40,12 +40,13 @@ class GenSequenceCommand extends FeatureGateCommand {
       )
       ..addOption(
         SequenceResolverKeys.model,
-        help: 'Optional domain/return model name for Repo & Service.',
+        help:
+            'Optional return model; searches feature models first, then shared/models.',
       )
       ..addOption(
         SequenceResolverKeys.req,
         help:
-            'Optional request model name for Handler validation & Service/Repo param.',
+            'Optional request model name under the current feature models directory.',
       )
       ..addFlag(
         SequenceResolverKeys.withHurl,
@@ -80,13 +81,6 @@ class GenSequenceCommand extends FeatureGateCommand {
     } catch (e) {
       logger.error(e is FormatException ? e.message : e.toString());
       logger.log('Usage: $invocation');
-      return errorUsage;
-    }
-
-    if (seq.hasModel && !await _fileService.exists(seq.modelPath!)) {
-      logger.error(
-        'Model "${seq.modelName}.dart" not found at ${seq.modelPath}.',
-      );
       return errorUsage;
     }
 

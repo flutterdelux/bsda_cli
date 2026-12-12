@@ -133,5 +133,34 @@ void main() {
       );
       expect(spyProcess.environment?['DB_NAME'], equals('delux_pos_db'));
     });
+
+    test(
+      'fresh/seed/force flags are forwarded to the generated runner',
+      () async {
+        final backend = BackendParam(
+          backendName: 'delux_pos',
+          backendPath: tempDir.path,
+        );
+
+        await migrationService.migrate(
+          backend: backend,
+          onProgress: (_) {},
+          fresh: true,
+          seed: true,
+          force: true,
+        );
+
+        expect(
+          spyProcess.arguments,
+          equals([
+            'run',
+            p.join('bin', 'migrate.dart'),
+            '--fresh',
+            '--seed',
+            '--force',
+          ]),
+        );
+      },
+    );
   });
 }

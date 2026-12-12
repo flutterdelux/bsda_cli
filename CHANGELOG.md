@@ -1,3 +1,20 @@
+## 1.1.0
+
+### Added
+
+- Generate named SQL seed files with `bsda gen --seed <seed_name>` and remove unapplied files with `bsda rm --seed <seed_name>`.
+- Run pending, tracked seed files through `bsda seed` and the generated `DatabaseSeeder` runtime.
+- Protect applied seed files from removal, using a seed tracking table separate from `schema_migrations`.
+- Reset the PostgreSQL `public` schema and re-run all migrations with `bsda migrate --fresh`; optionally follow with pending seeds using `--seed`.
+- Protect production databases from fresh resets when `IS_PROD=true`, requiring the explicit `--force` flag.
+- Resolve sequence `--model` from the feature's `models/` directory first, then fall back to `lib/src/shared/models/`; keep `--req` scoped to the feature.
+
+### Fixed
+
+- Code response helper from `Invalid_Input` to `INVALID_INPUT`.
+- Multi-statement SQL execution in migrations.
+- Return `UserRole` directly from `readRoleFromClaims`.
+
 ## 1.0.3
 
 ### Fixed

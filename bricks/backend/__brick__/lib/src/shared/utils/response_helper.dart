@@ -163,7 +163,7 @@ abstract final class ResponseHelper {
       400,
       body: ResponseBody.error(
         message: 'Invalid request input.',
-        code: 'INVALID_Input',
+        code: 'INVALID_INPUT',
         errors: errors,
       ),
     );

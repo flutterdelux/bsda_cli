@@ -46,36 +46,64 @@ class SequenceService {
     required SequenceParam sequence,
     required Function(String) onProgress,
   }) async {
-    final modelProps = sequence.modelPath != null
-        ? await _modelService.getPropsFromModelFile(sequence.modelPath!)
+    String? modelPath;
+    if (sequence.hasModel) {
+      final featureModelPath = sequence.featureModelPath!;
+      final sharedModelPath = sequence.sharedModelPath!;
+      if (await _fileService.exists(featureModelPath)) {
+        modelPath = featureModelPath;
+      } else if (await _fileService.exists(sharedModelPath)) {
+        modelPath = sharedModelPath;
+      } else {
+        throw StateError(
+          'Model "${sequence.modelName}.dart" not found at '
+          '$featureModelPath or $sharedModelPath.',
+        );
+      }
+    }
+
+    final reqModelPath = sequence.reqModelPath;
+    if (reqModelPath != null && !await _fileService.exists(reqModelPath)) {
+      throw StateError(
+        'Request model "${sequence.reqModelName}.dart" not found at $reqModelPath.',
+      );
+    }
+
+    final modelProps = modelPath != null
+        ? await _modelService.getPropsFromModelFile(modelPath)
         : <PropModel>[];
 
-    final reqProps = sequence.reqModelPath != null
-        ? await _modelService.getPropsFromModelFile(sequence.reqModelPath!)
+    final reqProps = reqModelPath != null
+        ? await _modelService.getPropsFromModelFile(reqModelPath)
         : <PropModel>[];
 
-    final primaryModelPath = p.join(
-      sequence.modelsPath,
-      '${sequence.featureName}.dart',
-    );
-    final candidateModelPath = sequence.modelPath ?? primaryModelPath;
-    final hasTableName = await _modelService.hasTableNameInModelFile(
-      candidateModelPath,
-    );
+    final hasTableName =
+        modelPath != null &&
+        await _modelService.hasTableNameInModelFile(modelPath);
 
     onProgress('Injecting method into ${sequence.repositoryClass}...');
     await _injectMethodIntoRepository(
       sequence: sequence,
+      modelPath: modelPath,
+      reqModelPath: reqModelPath,
       modelProps: modelProps,
       reqProps: reqProps,
       hasTableName: hasTableName,
     );
 
     onProgress('Injecting method into ${sequence.serviceClass}...');
-    await _injectMethodIntoService(sequence);
+    await _injectMethodIntoService(
+      sequence,
+      modelPath: modelPath,
+      reqModelPath: reqModelPath,
+    );
 
     onProgress('Injecting method into ${sequence.handlerClass}...');
-    await _injectMethodIntoHandler(sequence, reqProps);
+    await _injectMethodIntoHandler(
+      sequence,
+      reqProps,
+      reqModelPath: reqModelPath,
+    );
 
     onProgress('Injecting route into ${sequence.handlerClass}...');
     await _injectRouteIntoHandler(sequence);
@@ -115,6 +143,8 @@ class SequenceService {
 
   Future<void> _injectMethodIntoRepository({
     required SequenceParam sequence,
+    required String? modelPath,
+    required String? reqModelPath,
     required List<PropModel> modelProps,
     required List<PropModel> reqProps,
     required bool hasTableName,
@@ -137,7 +167,7 @@ class SequenceService {
           !reqProps.any((r) => r.name == prop.name) &&
           PropHelperTemplate.isUuidIdentifier(prop),
     );
-    final modelPaths = <String>{?sequence.modelPath, ?sequence.reqModelPath};
+    final modelPaths = <String>{?modelPath, ?reqModelPath};
 
     await _importService.injectImport(
       path: repoPath,
@@ -180,7 +210,11 @@ class SequenceService {
     _reportService.addInjected(repoPath);
   }
 
-  Future<void> _injectMethodIntoService(SequenceParam seq) async {
+  Future<void> _injectMethodIntoService(
+    SequenceParam seq, {
+    required String? modelPath,
+    required String? reqModelPath,
+  }) async {
     final servicePath = seq.servicePath;
     if (!await _fileService.exists(servicePath)) {
       _reportService.addSkipped(servicePath);
@@ -200,8 +234,8 @@ class SequenceService {
 
     final filePaths = <String>{
       if (needsAppException) seq.appExceptionPath,
-      if (seq.modelPath != null) seq.modelPath!,
-      if (seq.reqModelPath != null) seq.reqModelPath!,
+      ?modelPath,
+      ?reqModelPath,
     };
 
     await _importService.injectImport(
@@ -239,8 +273,9 @@ class SequenceService {
 
   Future<void> _injectMethodIntoHandler(
     SequenceParam seq,
-    List<PropModel> reqProps,
-  ) async {
+    List<PropModel> reqProps, {
+    required String? reqModelPath,
+  }) async {
     final handlerPath = seq.handlerPath;
     if (!await _fileService.exists(handlerPath)) {
       _reportService.addSkipped(handlerPath);
@@ -267,7 +302,7 @@ class SequenceService {
         seq.fieldValidatorPath,
         seq.validationRulePath,
       },
-      if (seq.reqModelPath != null) seq.reqModelPath!,
+      ?reqModelPath,
     };
 
     await _importService.injectImport(

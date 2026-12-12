@@ -2,6 +2,7 @@ import 'package:path/path.dart' as p;
 
 import '../../domain/params/sequence_param.dart';
 import '../../infrastructure/text_modifiers/string_extension.dart';
+import 'backend_param_x.dart';
 import 'feature_param_x.dart';
 
 extension SequenceParamX on SequenceParam {
@@ -20,10 +21,14 @@ extension SequenceParamX on SequenceParam {
   String? get reqPascal => reqModelName?.pascalCase;
   String? get reqCamel => reqModelName?.camelCase;
 
-  String? get modelPath =>
-      modelName != null ? p.join(modelsPath, '$modelName.dart') : null;
+  String? get featureModelPath =>
+      modelName == null ? null : p.join(modelsPath, '$modelName.dart');
+  String? get sharedModelPath =>
+      modelName == null ? null : p.join(sharedModelsPath, '$modelName.dart');
+
+  /// Request models are feature-specific; they do not fall back to shared.
   String? get reqModelPath =>
-      reqModelName != null ? p.join(modelsPath, '$reqModelName.dart') : null;
+      reqModelName == null ? null : p.join(modelsPath, '$reqModelName.dart');
 
   String get returnType {
     if (!hasModel) return 'Future<void>';

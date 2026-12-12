@@ -10,6 +10,7 @@ import 'gen/gen_command.dart';
 import 'gen/gen_feature_command.dart';
 import 'gen/gen_migration_command.dart';
 import 'gen/gen_model_command.dart';
+import 'gen/gen_seed_command.dart';
 import 'gen/gen_sequence_command.dart';
 import 'gen/gen_version_command.dart';
 import 'hurl_command.dart';
@@ -20,9 +21,11 @@ import 'rm/rm_command.dart';
 import 'rm/rm_feature_command.dart';
 import 'rm/rm_migration_command.dart';
 import 'rm/rm_model_command.dart';
+import 'rm/rm_seed_command.dart';
 import 'rm/rm_sequence_command.dart';
 import 'rm/rm_version_command.dart';
 import 'run_command.dart';
+import 'seed_command.dart';
 import 'serve_command.dart';
 
 bool checkVersionFlag(ArgResults parsedArgs, CliLogger logger) {
@@ -87,6 +90,13 @@ void registerCommands(CommandRunner<int> runner) {
         reportService: sl(),
         directoryService: sl(),
       ),
+      genSeedCommand: GenSeedCommand(
+        seedService: sl(),
+        configService: sl(),
+        logger: sl(),
+        reportService: sl(),
+        directoryService: sl(),
+      ),
     ),
   );
   runner.addCommand(
@@ -125,6 +135,13 @@ void registerCommands(CommandRunner<int> runner) {
         reportService: sl(),
         directoryService: sl(),
         migrationService: sl(),
+      ),
+      rmSeedCommand: RmSeedCommand(
+        seedService: sl(),
+        configService: sl(),
+        logger: sl(),
+        reportService: sl(),
+        directoryService: sl(),
       ),
     ),
   );
@@ -165,6 +182,15 @@ void registerCommands(CommandRunner<int> runner) {
       directoryService: sl(),
       configService: sl(),
       migrationService: sl(),
+    ),
+  );
+  runner.addCommand(
+    SeedCommand(
+      logger: sl(),
+      reportService: sl(),
+      directoryService: sl(),
+      configService: sl(),
+      seedService: sl(),
     ),
   );
   runner.addCommand(

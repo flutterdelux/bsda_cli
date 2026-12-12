@@ -41,10 +41,22 @@ Provides the fastest feedback loop (1–2 second restarts and direct IDE debuggi
    ```bash
    bsda migrate
    ```
-4. Start the local backend server:
+4. Optionally apply SQL seed files (non-secret reference or fixture data):
+   ```bash
+   bsda seed
+   ```
+5. Start the local backend server:
    ```bash
    bsda serve
    ```
+
+To completely rebuild a disposable development database and reapply every migration and seed, use:
+
+```bash
+bsda migrate --fresh --seed
+```
+
+This drops all objects/data in the `public` schema. When `IS_PROD=true`, also passing `--force` is required; do not use this workflow against a production database.
 
 ---
 
@@ -61,9 +73,10 @@ Use this setup when PostgreSQL is installed natively on your machine (e.g., via 
    psql postgres -c "CREATE USER root WITH SUPERUSER PASSWORD 'rootpassword';"
    psql postgres -c "CREATE DATABASE {{backend_name}}_db OWNER root;"
    ```
-3. Run migrations and start the local server:
+3. Run migrations, optionally apply seeds, and start the local server:
    ```bash
    bsda migrate
+   bsda seed
    bsda serve
    ```
 

@@ -75,6 +75,9 @@ class MigrationService {
   Future<void> migrate({
     required BackendParam backend,
     required Function(String) onProgress,
+    bool fresh = false,
+    bool seed = false,
+    bool force = false,
   }) async {
     onProgress('Loading environment...');
     final envPath = p.join(backend.backendPath, '.env');
@@ -84,10 +87,19 @@ class MigrationService {
       from: backend.backendPath,
     );
 
-    onProgress('Processing migrate...');
+    final args = <String>['run', relativeMigrateScript];
+    if (fresh) args.add('--fresh');
+    if (seed) args.add('--seed');
+    if (force) args.add('--force');
+
+    onProgress(
+      fresh
+          ? 'Resetting database and processing migrations...'
+          : 'Processing migrate...',
+    );
     await _processService.runStream(
       'dart',
-      ['run', relativeMigrateScript],
+      args,
       backend.backendPath,
       environment: envVars,
     );

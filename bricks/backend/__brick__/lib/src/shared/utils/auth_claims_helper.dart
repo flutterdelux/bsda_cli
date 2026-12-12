@@ -1,5 +1,7 @@
 import 'package:shelf/shelf.dart';
 
+import '../enums/user_role.dart';
+
 abstract final class AuthClaimsKeys {
   /// `user`
   static const user = 'user';
@@ -38,10 +40,11 @@ abstract final class AuthClaimsHelper {
     return tenantId?.toString();
   }
 
-  static String? readRoleFromClaims(Request request) {
+  static UserRole? readRoleFromClaims(Request request) {
     final claims = readAuthClaims(request);
     final role = claims?[AuthClaimsKeys.role];
-    return role?.toString();
+    if (role == null) return null;
+    return UserRole.tryParse(role.toString());
   }
 
   static String? readUserIdFromClaims(Request request) {

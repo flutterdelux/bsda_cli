@@ -4,7 +4,7 @@ title: bsda gen
 
 # `bsda gen`
 
-Generates an API version, feature, model, handler-service-repository sequence, or timestamped SQL migration. The flags select one generation mode per invocation.
+Generates an API version, feature, model, handler-service-repository sequence, timestamped SQL migration, or named SQL seed. The flags select one generation mode per invocation.
 
 ### Workspace Guard and Naming
 
@@ -116,16 +116,23 @@ bsda gen --seq create_note --act post --path /notes \
 
 ### Workspace Guard
 
-The selected version and feature must already exist. Any model or request model named by the command must exist under that feature's `models/` directory.
+The selected version and feature must already exist. During sequence generation, `SequenceService` resolves the return model path as follows:
+
+1. Check `lib/src/<version>/<feature>/models/<model>.dart`.
+2. If the feature file does not exist, check `lib/src/shared/models/<model>.dart`.
+3. If both are missing, stop generation with an error.
+
+If the same return model exists in both locations, the feature-local file wins. `--req` remains feature-scoped and must exist at `lib/src/<version>/<feature>/models/<request_model>.dart`; it is not searched in `shared/models/`.
 
 ### What Happens
 
-1. Reads properties from the selected return/request models.
-2. Adds a repository operation and any required imports.
-3. Adds a matching service method that delegates to the repository.
-4. Adds a handler method, route, and response/request wiring.
-5. Formats modified Dart files.
-6. If `--hurl` is set, creates or updates the feature Hurl file with sample request data.
+1. Resolves the return model using the feature-first/shared-fallback rule and resolves the request model inside the feature.
+2. Reads properties from the resolved model files.
+3. Adds a repository operation and imports the resolved model paths.
+4. Adds a matching service method that delegates to the repository, with imports for the resolved model paths.
+5. Adds a handler method, route, and request wiring; request-model imports remain feature-local.
+6. Formats modified Dart files.
+7. If `--hurl` is set, creates or updates the feature Hurl file with sample request data.
 
 ### Generated Hurl Behavior
 
@@ -164,6 +171,29 @@ bsda gen -m create_notes_table
 
 - Migration generation does not apply SQL. Edit the file, then run `bsda migrate`.
 - A same-name invocation within the same second can resolve to the same filename and overwrite it; verify the generated filename before generating duplicates.
+
+## Generate a seed file
+
+```bash
+bsda gen --seed initial_roles
+```
+
+### Options and Workspace Guard
+
+- `--seed <name>`: required lowercase `snake_case` seed name.
+- Run from the backend root containing `.bsda/config.yaml`.
+
+### What Happens
+
+1. Creates the `seeds/` directory if it does not exist.
+2. Creates `seeds/<seed_name>.sql` with a comment header.
+
+### Rerun Behavior and Safety
+
+- Existing same-name seed files are not overwritten.
+- Generation only creates a file; it does not run the seed.
+- Keep credentials and password hashes out of committed SQL files. Use environment-driven application code for credential bootstrap/reset workflows that require dynamic password hashing.
+- Seeds are tracked and applied once by `bsda seed`; add a corrective seed rather than editing one that has already been applied.
 
 ## Invalid combinations
 
