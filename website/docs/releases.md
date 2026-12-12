@@ -4,9 +4,9 @@ sidebar_position: 5
 
 # Releases
 
-## 1.1.0 — Unreleased
+## 1.1.0 — Latest
 
-This is the next planned release. The version has not been published yet.
+BSDA CLI `1.1.0` is published. This release adds seed management, fresh database resets, and shared return-model lookup for generated sequences.
 
 ### Added
 
