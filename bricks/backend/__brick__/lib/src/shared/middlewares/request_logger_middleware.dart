@@ -15,13 +15,7 @@ Middleware requestLoggerMiddleware() {
       final message =
           '${request.method} $path [${response.statusCode}] ($elapsed)';
 
-      if (response.statusCode >= 500) {
-        log.severe(message);
-      } else if (response.statusCode >= 400) {
-        log.warning(message);
-      } else {
-        log.info(message);
-      }
+      log.info(message);
 
       return response;
     };

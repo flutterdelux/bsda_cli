@@ -1,3 +1,10 @@
+## 1.0.2
+
+### Changed
+
+- Log all HTTP requests at `INFO` level in the backend template's `requestLoggerMiddleware` instead of switching to `WARNING` or `SEVERE` by status code.
+
+
 ## 1.0.1
 
 ### Fixed
