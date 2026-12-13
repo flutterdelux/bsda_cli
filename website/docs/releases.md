@@ -4,7 +4,16 @@ sidebar_position: 5
 
 # Releases
 
-## 1.4.0 - Latest
+## 1.4.1 - Latest
+
+BSDA CLI `1.4.1` is published. This patch release fixes `UserRole` converter constructors and `ModelTemplate` generation for `UserRole` and `UserRole?` properties.
+
+### Fixed and changed
+
+- Added missing `const` constructors to `UserRoleConverter` and `NullableUserRoleConverter` so they work as compile-time annotations.
+- Fixed `ModelTemplate` generation when handling `UserRole` and `UserRole?` properties (imports and converter annotations).
+
+## 1.4.0
 
 BSDA CLI `1.4.0` is published. This release adds built-in `UserRole` JSON converters and automatic model annotations for `UserRole` and `UserRole?` properties.
 

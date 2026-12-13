@@ -1,3 +1,10 @@
+## 1.4.1
+
+### Fixed
+
+- Add missing `const` constructors to `UserRoleConverter` and `NullableUserRoleConverter` so they can be used as compile-time annotations.
+- Fix `ModelTemplate` generation when handling `UserRole` and `UserRole?` properties (imports and converter annotations).
+
 ## 1.4.0
 
 ### Added

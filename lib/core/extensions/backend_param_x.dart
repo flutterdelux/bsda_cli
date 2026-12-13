@@ -34,6 +34,8 @@ extension BackendParamX on BackendParam {
   String get userRoleConverterPath =>
       p.join(sharedPath, 'converters', 'user_role_converter.dart');
 
+  String get userRolePath => p.join(sharedPath, 'enums', 'user_role.dart');
+
   String get databaseErrorHelperPath =>
       p.join(sharedPath, 'databases', 'database_error_helper.dart');
   String get databaseClientPath =>

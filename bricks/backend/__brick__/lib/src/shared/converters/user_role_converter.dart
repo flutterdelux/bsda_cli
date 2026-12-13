@@ -3,6 +3,7 @@ import 'package:json_annotation/json_annotation.dart';
 import '../enums/user_role.dart';
 
 class UserRoleConverter extends JsonConverter<UserRole, String> {
+  const UserRoleConverter();
   @override
   UserRole fromJson(String json) {
     final role = UserRole.tryParse(json);
@@ -17,6 +18,7 @@ class UserRoleConverter extends JsonConverter<UserRole, String> {
 }
 
 class NullableUserRoleConverter extends JsonConverter<UserRole?, String?> {
+  const NullableUserRoleConverter();
   @override
   UserRole? fromJson(String? json) {
     if (json == null) return null;

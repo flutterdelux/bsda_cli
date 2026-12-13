@@ -22,8 +22,10 @@ abstract final class ModelTemplate {
         "import '${p.relative(model.dateTimeConverterPath, from: model.modelsPath)}';",
       if (hasDouble)
         "import '${p.relative(model.doubleConverterPath, from: model.modelsPath)}';",
-      if (hasUserRole)
+      if (hasUserRole) ...[
         "import '${p.relative(model.userRoleConverterPath, from: model.modelsPath)}';",
+        "import '${p.relative(model.userRolePath, from: model.modelsPath)}';",
+      ],
     ];
 
     final importsBlock = converterImports.isEmpty
