@@ -25,20 +25,24 @@ const config: Config = {
           sidebarPath: './sidebars.ts',
           showLastUpdateAuthor: true,
           showLastUpdateTime: true,
-          lastVersion: '1.1.0',
+          lastVersion: '1.2.0',
           versions: {
             current: {
               label: 'dev',
               path: 'dev',
               banner: 'unreleased',
             },
+            '1.2.0': {
+              label: '1.2.0',
+              banner: 'none',
+            },
             '1.1.0': {
               label: '1.1.0',
-              banner: 'none',
+              banner: 'unmaintained',
             },
             '1.0.0': {
               label: '1.0.0',
-              banner: 'none',
+              banner: 'unmaintained',
             },
           },
           editUrl: 'https://github.com/flutterdelux/bsda_cli/tree/main/website/',

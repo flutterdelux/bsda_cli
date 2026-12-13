@@ -20,6 +20,7 @@ const sidebars: SidebarsConfig = {
         'commands/serve',
         'commands/hurl',
         'commands/doctor',
+        'commands/agent'
       ],
     },
     'releases',
