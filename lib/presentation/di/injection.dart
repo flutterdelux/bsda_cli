@@ -1,5 +1,8 @@
+import 'package:archive/archive.dart';
 import 'package:get_it/get_it.dart';
+import 'package:http/http.dart' as http;
 
+import '../../infrastructure/services/agent_service.dart';
 import '../../infrastructure/services/backend_service.dart';
 import '../../infrastructure/services/doctor_service.dart';
 import '../../infrastructure/services/env_loader_service.dart';
@@ -28,6 +31,8 @@ final sl = GetIt.instance;
 
 void configureDependencies() {
   // Helpers
+  sl.registerLazySingleton<ZipDecoder>(() => ZipDecoder());
+  sl.registerLazySingleton<http.Client>(() => http.Client());
   sl.registerLazySingleton<CliLogger>(() => CliLogger());
   sl.registerLazySingleton<DirectoryService>(() => DirectoryService());
   sl.registerLazySingleton<FileService>(() => FileService());
@@ -141,6 +146,15 @@ void configureDependencies() {
       envLoaderService: sl(),
       processService: sl(),
       fileService: sl(),
+    ),
+  );
+  sl.registerLazySingleton<AgentService>(
+    () => AgentService(
+      fileService: sl(),
+      reportService: sl(),
+      directoryService: sl(),
+      zipDecoder: sl(),
+      client: sl(),
     ),
   );
 }

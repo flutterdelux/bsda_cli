@@ -10,7 +10,7 @@ void main() {
 
   group('roleMiddleware', () {
     final handler = const Pipeline()
-        .addMiddleware(roleMiddleware(allowedRoles: {'ADMIN', 'MANAGER'}))
+        .addMiddleware(roleMiddleware(allowedRoles: {UserRole.values.first}))
         .addHandler((_) => Response.ok('allowed'));
 
     test(''
@@ -52,7 +52,10 @@ void main() {
         'GET',
         Uri.parse('$baseUrl/admin'),
         context: {
-          AuthClaimsKeys.user: {'sub': 'user-1', 'role': 'admin'},
+          AuthClaimsKeys.user: {
+            'sub': 'user-1',
+            'role': UserRole.values.first.value,
+          },
         },
       );
 

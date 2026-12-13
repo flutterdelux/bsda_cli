@@ -4,7 +4,20 @@ sidebar_position: 5
 
 # Releases
 
-## 1.1.0 — Latest
+## 1.2.0 - Latest
+
+BSDA CLI `1.2.0` is published. This release adds AI agent workspace context setup via `bsda agent` and fixes test template generation.
+
+### Added
+
+- AI agent context bundle setup with `bsda agent`: downloads and extracts BSDA architecture (`AGENTS.md`, `.bsda/architecture/`) and CLI reference documentation (`.bsda/cli/`) directly into the workspace root.
+- Automatic `.gitignore` updates to exclude `.bsda/architecture/` and `.bsda/cli/` from version control.
+
+### Fixed and changed
+
+- User role template in generated test files.
+
+## 1.1.0
 
 BSDA CLI `1.1.0` is published. This release adds seed management, fresh database resets, and shared return-model lookup for generated sequences.
 

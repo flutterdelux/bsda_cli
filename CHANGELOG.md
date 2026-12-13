@@ -1,3 +1,14 @@
+## 1.2.0
+
+### Added
+
+- Download and set up BSDA architecture and CLI documentation bundles (`AGENTS.md`, `.bsda/architecture/`, `.bsda/cli/`) for IDE AI agents with `bsda agent`.
+- Automatically add `.bsda/architecture/` and `.bsda/cli/` to `.gitignore` when setting up AI agent bundles.
+
+### Fixed
+
+- User role template for test generation.
+
 ## 1.1.0
 
 ### Added
