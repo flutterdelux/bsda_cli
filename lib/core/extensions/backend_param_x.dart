@@ -31,6 +31,8 @@ extension BackendParamX on BackendParam {
       p.join(sharedPath, 'converters', 'date_time_converter.dart');
   String get doubleConverterPath =>
       p.join(sharedPath, 'converters', 'double_converter.dart');
+  String get userRoleConverterPath =>
+      p.join(sharedPath, 'converters', 'user_role_converter.dart');
 
   String get databaseErrorHelperPath =>
       p.join(sharedPath, 'databases', 'database_error_helper.dart');

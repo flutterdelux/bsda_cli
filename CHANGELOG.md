@@ -1,3 +1,10 @@
+## 1.4.0
+
+### Added
+
+- `UserRoleConverter` and `NullableUserRoleConverter` in the generated backend shared converters (`lib/src/shared/converters/user_role_converter.dart`).
+- Automatic `@UserRoleConverter()` and `@NullableUserRoleConverter()` annotations in generated Freezed models for `UserRole` and `UserRole?` properties.
+
 ## 1.3.0
 
 ### Added

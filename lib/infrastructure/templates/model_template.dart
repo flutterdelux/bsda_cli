@@ -2,6 +2,7 @@ import 'package:path/path.dart' as p;
 
 import '../../core/extensions/backend_param_x.dart';
 import '../../core/extensions/feature_param_x.dart';
+import '../../core/extensions/prop_model_x.dart';
 import '../../domain/models/prop_model.dart';
 import '../../domain/params/model_param.dart';
 import '../text_modifiers/string_extension.dart';
@@ -12,18 +13,17 @@ abstract final class ModelTemplate {
     final namePascal = nameSnake.pascalCase;
     final props = model.props;
 
-    final hasDateTime = props.any(
-      (prop) => prop.type == 'DateTime' || prop.type == 'DateTime?',
-    );
-    final hasDouble = props.any(
-      (prop) => prop.type == 'double' || prop.type == 'double?',
-    );
+    final hasDateTime = props.any((prop) => prop.hasDateTime);
+    final hasDouble = props.any((prop) => prop.hasDouble);
+    final hasUserRole = props.any((prop) => prop.hasUserRole);
 
     final converterImports = <String>[
       if (hasDateTime)
         "import '${p.relative(model.dateTimeConverterPath, from: model.modelsPath)}';",
       if (hasDouble)
         "import '${p.relative(model.doubleConverterPath, from: model.modelsPath)}';",
+      if (hasUserRole)
+        "import '${p.relative(model.userRoleConverterPath, from: model.modelsPath)}';",
     ];
 
     final importsBlock = converterImports.isEmpty
@@ -69,6 +69,8 @@ String _propDefinition(PropModel prop) {
     'DateTime?' => '@NullableDateTimeConverter()',
     'double' => '@DoubleConverter()',
     'double?' => '@NullableDoubleConverter()',
+    'UserRole' => '@UserRoleConverter()',
+    'UserRole?' => '@NullableUserRoleConverter()',
     _ => null,
   };
 

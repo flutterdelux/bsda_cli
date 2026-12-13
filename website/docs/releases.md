@@ -4,7 +4,16 @@ sidebar_position: 5
 
 # Releases
 
-## 1.3.0 - Latest
+## 1.4.0 - Latest
+
+BSDA CLI `1.4.0` is published. This release adds built-in `UserRole` JSON converters and automatic model annotations for `UserRole` and `UserRole?` properties.
+
+### Added
+
+- `UserRoleConverter` and `NullableUserRoleConverter` in the generated backend shared converters (`lib/src/shared/converters/user_role_converter.dart`).
+- Automatic `@UserRoleConverter()` and `@NullableUserRoleConverter()` annotations when generating Freezed models with `UserRole` or `UserRole?` fields.
+
+## 1.3.0
 
 BSDA CLI `1.3.0` is published. This release adds PBKDF2 password hash generation via `bsda hash-password` to support database seeding and authentication setup.
 
