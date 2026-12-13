@@ -7,6 +7,7 @@ import '../../infrastructure/services/backend_service.dart';
 import '../../infrastructure/services/doctor_service.dart';
 import '../../infrastructure/services/env_loader_service.dart';
 import '../../infrastructure/services/feature_service.dart';
+import '../../infrastructure/services/hash_password_service.dart';
 import '../../infrastructure/services/helpers/config_service.dart';
 import '../../infrastructure/services/helpers/directory_service.dart';
 import '../../infrastructure/services/helpers/file_service.dart';
@@ -156,5 +157,8 @@ void configureDependencies() {
       zipDecoder: sl(),
       client: sl(),
     ),
+  );
+  sl.registerLazySingleton<HashPasswordService>(
+    () => HashPasswordService(fileService: sl(), processService: sl()),
   );
 }

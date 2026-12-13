@@ -1,3 +1,9 @@
+## 1.3.0
+
+### Added
+
+- Generate secure PBKDF2 password hashes for database seeders and authentication setup with `bsda hash-password "<plain_password>"`.
+
 ## 1.2.0
 
 ### Added

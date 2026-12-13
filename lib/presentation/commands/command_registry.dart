@@ -14,6 +14,7 @@ import 'gen/gen_model_command.dart';
 import 'gen/gen_seed_command.dart';
 import 'gen/gen_sequence_command.dart';
 import 'gen/gen_version_command.dart';
+import 'hash_password_command.dart';
 import 'hurl_command.dart';
 import 'maintenance/drb_command.dart';
 import 'maintenance/fix_import_command.dart';
@@ -218,6 +219,15 @@ void registerCommands(CommandRunner<int> runner) {
   runner.addCommand(
     AgentCommand(
       agentService: sl(),
+      configService: sl(),
+      logger: sl(),
+      reportService: sl(),
+      directoryService: sl(),
+    ),
+  );
+  runner.addCommand(
+    HashPasswordCommand(
+      hashPasswordService: sl(),
       configService: sl(),
       logger: sl(),
       reportService: sl(),

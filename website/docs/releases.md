@@ -4,7 +4,15 @@ sidebar_position: 5
 
 # Releases
 
-## 1.2.0 - Latest
+## 1.3.0 - Latest
+
+BSDA CLI `1.3.0` is published. This release adds PBKDF2 password hash generation via `bsda hash-password` to support database seeding and authentication setup.
+
+### Added
+
+- Password hash generation with `bsda hash-password "<plain_password>"`: generates cryptographically secure PBKDF2-HMAC-SHA256 hashes using the backend workspace's `bin/hash_password.dart` runner.
+
+## 1.2.0
 
 BSDA CLI `1.2.0` is published. This release adds AI agent workspace context setup via `bsda agent` and fixes test template generation.
 
